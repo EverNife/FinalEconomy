@@ -5,6 +5,19 @@
 // Toolchain / dual-target (modern syntax -> Java 8 bytecode) is configured centrally in the
 // root build.gradle.
 
+plugins {
+    id 'maven-publish'
+}
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+javadoc {
+    options.addStringOption('Xdoclint:-missing', '-quiet')
+}
+
 dependencies {
     // The shared EverNifeCore API, compiled against the RELOCATED view: Jackson resolves to the same
     // br.com.finalcraft.everydatabase.libs.jackson.* names the deployed core carries at runtime, so the
@@ -23,4 +36,15 @@ dependencies {
     // economy bridge lives here instead of in :minecraft. Provided at runtime by the VaultUnlocked
     // plugin/mod; a server without it simply never links these classes.
     compileOnly 'net.cfh.vault:VaultUnlocked:2.18.3'
+}
+
+// The balance-change event a sibling listens to lives in this module, so this is the artifact it
+// compiles against (compileOnly: the server provides the plugin at runtime).
+publishing {
+    publications {
+        common(MavenPublication) {
+            artifactId = 'finaleconomy-common'
+            from components.java
+        }
+    }
 }
