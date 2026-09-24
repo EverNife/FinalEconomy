@@ -10,6 +10,7 @@ import br.com.finalcraft.everylibs.util.FCMathUtil;
 import br.com.finalcraft.finaleconomy.common.PermissionNodes;
 import br.com.finalcraft.evernifecore.playerdata.PlayerData;
 import br.com.finalcraft.finaleconomy.common.data.FEPlayerData;
+import br.com.finalcraft.finaleconomy.common.economy.EconomyService;
 
 import java.math.BigDecimal;
 
@@ -34,7 +35,7 @@ public class CMDPay {
     public void pay(FPlayer player, FEPlayerData playerData, @Arg("<Player>") PlayerData target,
                     @Arg(value = "<Amount>", context = "[0.01:*]") Double amount) {
 
-        FEPlayerData targetWallet = target.getAccountSection(FEPlayerData.class).join();
+        FEPlayerData targetWallet = EconomyService.sectionOf(target.getUniqueId());
         BigDecimal value = BigDecimal.valueOf(amount);
 
         if (!playerData.hasMoney(value)) {

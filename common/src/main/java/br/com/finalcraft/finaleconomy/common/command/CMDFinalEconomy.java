@@ -13,6 +13,7 @@ import br.com.finalcraft.finaleconomy.common.PermissionNodes;
 import br.com.finalcraft.finaleconomy.common.config.ConfigManager;
 import br.com.finalcraft.evernifecore.playerdata.PlayerData;
 import br.com.finalcraft.finaleconomy.common.data.FEPlayerData;
+import br.com.finalcraft.finaleconomy.common.economy.EconomyService;
 
 import java.math.BigDecimal;
 
@@ -182,7 +183,7 @@ public class CMDFinalEconomy {
     /** The account row behind a named player. Resolved here rather than injected, so the same token
      *  also answers the name and the online state every message below needs. */
     private static FEPlayerData walletOf(PlayerData playerData) {
-        return playerData.getAccountSection(FEPlayerData.class).join();
+        return EconomyService.sectionOf(playerData.getUniqueId());
     }
 
 }

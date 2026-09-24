@@ -35,9 +35,8 @@ public class CMDBalance {
                 return;
             }
 
-            //the token names a player and the message says their name, so the wallet is read off them
             OTHER_BALANCE
-                    .addPlaceholder("balance", target.getAccountSection(FEPlayerData.class).join().getMoneyFormatted())
+                    .addPlaceholder("balance", EconomyService.sectionOf(target.getUniqueId()).getMoneyFormatted())
                     .addPlaceholder("target", target.getName())
                     .send(sender);
 
