@@ -3,6 +3,7 @@ package br.com.finalcraft.finaleconomy.minecraft;
 import br.com.finalcraft.evernifecore.ecplugin.annotations.ECPlugin;
 import br.com.finalcraft.evernifecore.minecraft.ecplugin.ECBukkitPlugin;
 import br.com.finalcraft.finaleconomy.common.FinalEconomy;
+import br.com.finalcraft.finaleconomy.common.economy.FinalEconomyProvider;
 import br.com.finalcraft.finaleconomy.minecraft.vault.FinalEconomyVault1;
 import br.com.finalcraft.finaleconomy.minecraft.vault.VaultUnlockedIntegration;
 import net.milkbowl.vault.economy.Economy;
@@ -37,10 +38,13 @@ public class FinalEconomyBukkitPlugin extends ECBukkitPlugin implements FinalEco
             getLog().info("Integrating to VAULT v2...");
             VaultUnlockedIntegration.register(servicesManager, this);
         }
+
+        FinalEconomyProvider.install(vaultEconomy);
     }
 
     @Override
     public void onECPluginShutdownPost() {
+        FinalEconomyProvider.uninstall();
         ServicesManager servicesManager = getServer().getServicesManager();
         servicesManager.unregister(Economy.class, vaultEconomy);
         if (VaultUnlockedIntegration.isPresent()) {

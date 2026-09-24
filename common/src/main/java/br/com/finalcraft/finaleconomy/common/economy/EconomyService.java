@@ -35,26 +35,33 @@ public class EconomyService {
      *
      * <p>Answers from the cache while any member of the account is online. The {@code join()} is the
      * fallback for everybody else, and it is the only blocking read in this plugin.</p>
+     *
+     * @return the section, or {@code null} for a uuid this server has never seen
      */
     public static FEPlayerData sectionOf(UUID playerUuid) {
         FEPlayerData loaded = PlayerController.getLoadedAccountSection(playerUuid, FEPlayerData.class);
         return loaded != null ? loaded : PlayerController.getAccountSection(playerUuid, FEPlayerData.class).join();
     }
 
+    /** Zero for a player this server has never seen - there is no money there. */
     public static BigDecimal getBalance(UUID uuid) {
-        return sectionOf(uuid).getMoney();
+        FEPlayerData section = sectionOf(uuid);
+        return section == null ? BigDecimal.ZERO : section.getMoney();
     }
 
     public static boolean has(UUID uuid, BigDecimal amount) {
-        return sectionOf(uuid).hasMoney(amount);
+        FEPlayerData section = sectionOf(uuid);
+        return section == null ? amount.signum() <= 0 : section.hasMoney(amount);
     }
 
     /** Takes {@code amount}, or refuses without moving anything when the balance does not cover it. */
     public static EcoResponse withdraw(UUID uuid, BigDecimal amount) {
-        FEPlayerData section = sectionOf(uuid);
-
         if (amount.signum() < 0) {
             return EcoResponse.invalidAmount(amount);
+        }
+        FEPlayerData section = sectionOf(uuid);
+        if (section == null) {
+            return unknownPlayer(uuid, amount);
         }
         if (!section.hasMoney(amount)) {
             return EcoResponse.insufficientFunds(amount, section.getMoney());
@@ -66,14 +73,35 @@ public class EconomyService {
 
     /** Adds {@code amount}; zero succeeds as a no-op. */
     public static EcoResponse deposit(UUID uuid, BigDecimal amount) {
-        FEPlayerData section = sectionOf(uuid);
-
         if (amount.signum() < 0) {
             return EcoResponse.invalidAmount(amount);
+        }
+        FEPlayerData section = sectionOf(uuid);
+        if (section == null) {
+            return unknownPlayer(uuid, amount);
         }
 
         section.addMoney(amount);
         return EcoResponse.success(amount, section.getMoney());
+    }
+
+    /** Sets the balance to {@code amount}; setting the balance the account already has succeeds. */
+    public static EcoResponse set(UUID uuid, BigDecimal amount) {
+        if (amount.signum() < 0) {
+            return EcoResponse.invalidAmount(amount);
+        }
+        FEPlayerData section = sectionOf(uuid);
+        if (section == null) {
+            return unknownPlayer(uuid, amount);
+        }
+
+        section.setMoney(amount);
+        return EcoResponse.success(amount, section.getMoney());
+    }
+
+    private static EcoResponse unknownPlayer(UUID uuid, BigDecimal amount) {
+        return EcoResponse.providerError(amount, BigDecimal.ZERO,
+                "No player with uuid " + uuid + " is known to this server - it gets a balance on its first join");
     }
 
     /** How this economy renders a raw amount for another plugin. */

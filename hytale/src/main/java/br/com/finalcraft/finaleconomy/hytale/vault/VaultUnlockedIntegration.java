@@ -23,9 +23,11 @@ public final class VaultUnlockedIntegration {
         return FCReflectionUtil.getClasses().isClassLoaded("net.cfh.vault.VaultUnlocked");
     }
 
-    public static void register() {
+    /** @return the economy it published */
+    public static Object register() {
         economy = new FinalEconomyVault2();
         VaultUnlockedServicesManager.get().economy(economy);
+        return economy;
     }
 
     public static void unregister() {
