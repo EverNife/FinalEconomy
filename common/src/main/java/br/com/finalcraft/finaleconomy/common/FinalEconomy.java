@@ -3,6 +3,7 @@ package br.com.finalcraft.finaleconomy.common;
 import br.com.finalcraft.evernifecore.ecplugin.ECBootstrap;
 import br.com.finalcraft.evernifecore.ecplugin.ECPluginData;
 import br.com.finalcraft.evernifecore.ecplugin.IECPluginBootstrap;
+import br.com.finalcraft.evernifecore.ecplugin.annotations.ECPlugin;
 import br.com.finalcraft.finaleconomy.common.baltop.BaltopRanking;
 import br.com.finalcraft.finaleconomy.common.command.CMDBalanceTop;
 import br.com.finalcraft.finaleconomy.common.command.CommandRegisterer;
@@ -61,6 +62,12 @@ public interface FinalEconomy extends IECPluginBootstrap {
         //the default onECPluginShutdownPre() already took back every listener and command; the page
         //registry is keyed by id and outlives them, so this one is given back by hand
         CMDBalanceTop.dispose();
+    }
+
+    /** The reload entry point: {@code /evernifecore reload} reaches this plugin too, right after the core. */
+    @ECPlugin.Reload(reloadAfter = "EverNifeCore")
+    default void reloadAfterTheCore() {
+        onECPluginReload();
     }
 
     @Override
