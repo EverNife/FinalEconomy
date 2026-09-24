@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [2.0.1] - 2026-09-24
+
+Rebuilt on EverNifeCore 3.x: the economy lives in a platform-neutral `common` module, the Bukkit
+plugin publishes it through Vault and VaultUnlocked, and a Hytale plugin publishes the same economy
+there. Contract changes are listed in [CONTRACT-CHANGES.md](CONTRACT-CHANGES.md).
+
+### Changed
+
+- **Balances move into EverNifeCore's storage, one wallet per account.** The 2.x `FinalEconomy.money`
+  of every player file is imported once on the first boot, rounded to the cent, and the imported
+  amount stays on record next to the account it went into. Linking two players adds their balances.
+- **Money is exact**: balances are `BigDecimal` with two decimals instead of `double`.
+- **`EconomyUpdateEvent` is posted on the EverNifeCore event bus** (`common.event`), carries the
+  account id and the balance before and after, and fires only when the balance changes. A Bukkit
+  `@EventHandler` still hears it.
+- **`/baltop all` is gated by `evernifecore.pageviewer.all`**, the core's node for every "all" page;
+  `finaleconomy.command.balancetop.all` is gone.
+- **`Settings.moneyFormatLocale` is now `Settings.Money.locale`** - set it again on a server that does
+  not use `en-US`. `Settings.allowAsyncEconomyChanges` is gone.
+- **Vault answers changed in five ways** - formatted amounts, `hasAccount(name)` for unknown names,
+  banks, rounding and offline reads; see CONTRACT-CHANGES.md.
+- **Message placeholders use `${name}`**, and the admin command's texts moved to `CMDFinalEconomy.*`
+  in `lang_XX.yml`.
+- **The API moved** to `br.com.finalcraft.finaleconomy.common.*` and is published as
+  `br.com.finalcraft:finaleconomy-common`, with sources and javadoc jars. Other plugins move money
+  through EverNifeCore's `FCEcoUtil` or Vault.
+
+### Fixed
+
+- **A negative Vault withdrawal no longer adds money.**
+- **Bank calls answer `NOT_IMPLEMENTED`** instead of `null`.
+- **`Settings.Money.locale` accepts `pt_BR`**: the 2.x reader silently fell back to the American format.
+- **A Vault or EverNifeCore call for a player the server never saw** answers a zero balance and
+  refuses transactions with a reason, instead of throwing.
+- **`/eco take`'s "not enough money" text** no longer reads `$<player> does not have enought money`.
+
+### Added
+
+- **Hytale support**, publishing the economy through VaultUnlocked and to EverNifeCore.
+- **`/feeco` and `/fepay` aliases.**
