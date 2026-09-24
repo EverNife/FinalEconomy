@@ -36,6 +36,22 @@ dependencies {
     // economy bridge lives here instead of in :minecraft. Provided at runtime by the VaultUnlocked
     // plugin/mod; a server without it simply never links these classes.
     compileOnly 'net.cfh.vault:VaultUnlocked:2.18.3'
+
+
+    // EverNifeCore's published test engine: the platform doubles, the storage/PlayerData fixtures
+    // and the @ECoreTest extension, so the balance import and the economy run against a real
+    // PlayerController. It carries JUnit 5 and evernifecore-common. Without these lines
+    // :common:test is NO-SOURCE and reports BUILD SUCCESSFUL with zero tests.
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'br.com.finalcraft:evernifecore-common-tests:3.0.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    // -Pfinaleconomy.legacyPlayerData=<a 2.x EverNifeCore/PlayerData folder> runs the import against
+    // a copy of that folder; the folder itself is never written.
+    systemProperty 'finaleconomy.legacyPlayerData', providers.gradleProperty('finaleconomy.legacyPlayerData').getOrElse('')
 }
 
 // The balance-change event a sibling listens to lives in this module, so this is the artifact it
