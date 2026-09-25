@@ -4,9 +4,11 @@ shadow = "9.4.2"
 # modules compile on the single Java 25 toolchain and still emit Java 8 bytecode - no separate
 # JDK 17 compiler pin needed.
 jabel = "1.2.0"
+lombok = "1.18.46"
 
 [libraries]
 jabel = { module = "br.com.finalcraft:jabel", version.ref = "jabel" }
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }

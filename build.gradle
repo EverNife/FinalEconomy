@@ -24,6 +24,12 @@ subprojects {
         // Provided (canonical, not relocated) by EverNifeCore at runtime. Declared here only to
         // silence "unknown enum constant Visibility.*" warnings from PDSection's @JsonAutoDetect.
         compileOnly 'com.fasterxml.jackson.core:jackson-annotations:2.15.4'
+
+        // Settings POJOs and data classes lean on @Data/@Getter; compile-time only, nothing ships.
+        compileOnly libs.lombok
+        annotationProcessor libs.lombok
+        testCompileOnly libs.lombok
+        testAnnotationProcessor libs.lombok
     }
 
     tasks.withType(JavaCompile).configureEach {
