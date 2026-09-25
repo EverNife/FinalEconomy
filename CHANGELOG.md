@@ -29,7 +29,9 @@ there. Contract changes are listed in [CONTRACT-CHANGES.md](CONTRACT-CHANGES.md)
   CONTRACT-CHANGES.md for each one.
 - **`/pay` refuses a player who shares your wallet** - yourself, or a player linked into your account.
 - **Message placeholders use `${name}`**, and the admin command's texts moved to `CMDFinalEconomy.*`
-  in `lang_XX.yml`.
+  in `lang_XX.yml`. Delete `localization/lang_en_US.yml` and `lang_pt_BR.yml` from the data folder
+  so the plugin writes new ones: the old files hold the keys under their 2.x names, the `%name%` syntax and the
+  texts fixed below, and never receive the new `CMDPay.SAME_WALLET` text.
 - **The API moved** to `br.com.finalcraft.finaleconomy.common.*` and is published as
   `br.com.finalcraft:finaleconomy-common` on `maven.petrus.dev/public`, with sources and javadoc jars. Other plugins move money
   through EverNifeCore's `FCEcoUtil` or Vault.
