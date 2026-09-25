@@ -28,6 +28,10 @@ public class CMDPay {
     @FCLocale(lang = LocaleType.PT_BR, text = "§2§l ▶ §aVocê recebeu $${amount} do jogador ${payer}.")
     public static LocaleMessage PAY_SUCCESS_RECEIVER;
 
+    @FCLocale(lang = LocaleType.EN_US, text = "§e§l ▶ §c${receiver} shares your wallet - a payment would not move any money.")
+    @FCLocale(lang = LocaleType.PT_BR, text = "§e§l ▶ §c${receiver} usa a mesma carteira que você - o pagamento não moveria dinheiro nenhum.")
+    public static LocaleMessage SAME_WALLET;
+
     @FinalCMD(
             aliases = {"fepay", "pay", "pagar"},
             permission = PermissionNodes.COMMAND_PAY
@@ -37,6 +41,13 @@ public class CMDPay {
 
         FEPlayerData targetWallet = EconomyService.sectionOf(target.getUniqueId());
         BigDecimal value = BigDecimal.valueOf(amount);
+
+        if (targetWallet.getAccountId().equals(playerData.getAccountId())) {
+            SAME_WALLET
+                    .addPlaceholder("receiver", target.getName())
+                    .send(player);
+            return;
+        }
 
         if (!playerData.hasMoney(value)) {
             NOT_ENOUGH_MONEY
