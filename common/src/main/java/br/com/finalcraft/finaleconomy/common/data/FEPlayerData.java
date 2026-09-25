@@ -47,28 +47,28 @@ public class FEPlayerData extends AccountSection<FEPlayerData> {
     }
 
     /**
-     * Balances ADD UP. It is the only convergence policy that keeps money when two wallets become
-     * one: fusing the rows of linked identities has to hand the account what both members had.
-     *
-     * <p><b>Where it overpays.</b> The framework calls this for a second reason - resolving a
-     * concurrent-write conflict, when two servers of the network flushed the same account. There the
-     * two inputs are not two wallets but two versions of one, and adding them credits the difference
-     * twice. Nothing in a single {@code merge} can tell the two calls apart, so the choice is which
-     * way to be wrong: adding overpays a conflict, while keeping one side would silently drop
-     * whatever the other server credited. On one writer the case never arises; on several, the
-     * optimistic lock the network backend enforces is what keeps it rare.</p>
+     * Linked identities ADD UP: fusing two wallets into one account has to keep what both held. A
+     * concurrent-write conflict keeps the backend's version instead - there the inputs are two views
+     * of one wallet, and adding them would credit the shared part twice.
      */
     @Override
-    public FEPlayerData merge(List<FEPlayerData> others) {
+    public FEPlayerData merge(List<FEPlayerData> others, MergeReason reason) {
+        if (reason == MergeReason.WRITE_CONFLICT && !others.isEmpty()) {
+            return copyOf(others.get(0).money);
+        }
+
         BigDecimal total = this.money;
         for (FEPlayerData other : others) {
             total = total.add(other.money);
         }
+        return copyOf(total);
+    }
 
-        FEPlayerData merged = new FEPlayerData();
-        merged.money = normalize(total);
-        merged.moneyIndex = merged.money.doubleValue();
-        return merged;
+    private static FEPlayerData copyOf(BigDecimal balance) {
+        FEPlayerData copy = new FEPlayerData();
+        copy.money = normalize(balance);
+        copy.moneyIndex = copy.money.doubleValue();
+        return copy;
     }
 
     public BigDecimal getMoney() {
