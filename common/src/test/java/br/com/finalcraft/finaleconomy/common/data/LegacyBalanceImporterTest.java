@@ -1,32 +1,22 @@
 package br.com.finalcraft.finaleconomy.common.data;
 
-import br.com.finalcraft.everyconfig.config.Config;
-import br.com.finalcraft.evernifecore.config.ConfigFactory;
 import br.com.finalcraft.evernifecore.playerdata.PlayerController;
 import br.com.finalcraft.evernifecore.testing.PlayerDataWorld;
 import br.com.finalcraft.evernifecore.testing.Storages;
 import br.com.finalcraft.evernifecore.testing.junit.ECoreTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -80,50 +70,6 @@ class LegacyBalanceImporterTest {
         assertEquals(23000.0, audit.getMoney());
     }
 
-    /**
-     * The same import over a copy of a real 2.x {@code EverNifeCore/PlayerData} folder, named by
-     * {@code -Pfinaleconomy.legacyPlayerData=<folder>}. Every player's account has to end with the
-     * cent-rounded balance of its file, and the total has to add up.
-     */
-    @Test
-    @EnabledIfSystemProperty(named = "finaleconomy.legacyPlayerData", matches = ".+")
-    void importsACopyOfARealServerWithoutLosingACent() throws IOException {
-        Path source = Paths.get(System.getProperty("finaleconomy.legacyPlayerData"));
-        Path copy = Files.createDirectories(dir.resolve("PlayerData"));
-
-        Map<UUID, BigDecimal> expected = new LinkedHashMap<>();
-        int files = 0;
-        try (Stream<Path> listing = Files.list(source)) {
-            for (Path file : (Iterable<Path>) listing.filter(p -> p.toString().endsWith(".yml"))::iterator) {
-                files++;
-                Files.copy(file, copy.resolve(file.getFileName()), StandardCopyOption.COPY_ATTRIBUTES);
-                Config legacy = ConfigFactory.open(file.toFile());
-                if (legacy.contains("FinalEconomy.money")) {
-                    UUID uuid = UUID.fromString(legacy.getString("PlayerData.UUID"));
-                    BigDecimal previous = expected.put(uuid, cents(legacy.getDouble("FinalEconomy.money", 0D)));
-                    assertEquals(null, previous, "two 2.x files carry the balance of " + uuid);
-                }
-            }
-        }
-        assertFalse(expected.isEmpty(), "no file under " + source + " carries a FinalEconomy balance");
-
-        boot();
-        int claimed = LegacyBalanceImporter.claimPending().join();
-
-        BigDecimal expectedTotal = BigDecimal.ZERO;
-        BigDecimal importedTotal = BigDecimal.ZERO;
-        for (Map.Entry<UUID, BigDecimal> entry : expected.entrySet()) {
-            BigDecimal imported = balanceOf(entry.getKey());
-            assertEquals(0, entry.getValue().compareTo(imported), "balance of " + entry.getKey() + ": " + imported);
-            expectedTotal = expectedTotal.add(entry.getValue());
-            importedTotal = importedTotal.add(imported);
-        }
-        assertEquals(0, expectedTotal.compareTo(importedTotal), expectedTotal + " vs " + importedTotal);
-
-        System.out.println("[real 2.x data] files=" + files + " withBalance=" + expected.size()
-                + " claimed=" + claimed + " total=" + importedTotal);
-    }
-
     private void boot() {
         PlayerDataRegistry.registerAll(null);
         PlayerController.initialize(storageYml());
@@ -146,10 +92,6 @@ class LegacyBalanceImporterTest {
     /** By value: a balance read back from storage keeps its amount, not necessarily its scale. */
     private static void assertMoney(String expected, BigDecimal actual) {
         assertEquals(0, new BigDecimal(expected).compareTo(actual), "expected " + expected + " but was " + actual);
-    }
-
-    private static BigDecimal cents(double legacyMoney) {
-        return BigDecimal.valueOf(Math.max(0D, legacyMoney)).setScale(FEPlayerData.SCALE, RoundingMode.HALF_UP);
     }
 
     /** One player file in the layout EverNifeCore 2.x wrote, plus whatever blocks the plugins added. */

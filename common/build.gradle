@@ -49,9 +49,8 @@ dependencies {
 
 test {
     useJUnitPlatform()
-    // -Pfinaleconomy.legacyPlayerData=<a 2.x EverNifeCore/PlayerData folder> runs the import against
-    // a copy of that folder; the folder itself is never written.
-    systemProperty 'finaleconomy.legacyPlayerData', providers.gradleProperty('finaleconomy.legacyPlayerData').getOrElse('')
+    // A copy of a real 2.x EverNifeCore/PlayerData folder, never committed; empty leaves RealLegacyDataTest disabled.
+    systemProperty 'finaleconomy.legacyData', providers.gradleProperty('finaleconomy.legacyData').getOrElse('')
 }
 
 // The balance-change event a sibling listens to lives in this module, so this is the artifact it
