@@ -12,12 +12,9 @@ import net.cfh.vault.VaultUnlockedServicesManager;
  * platform. VaultUnlocked is an optional dependency, so detection and wiring are concentrated in
  * this class: a server without it never resolves a {@code net.cfh.vault} type.</p>
  */
-public final class VaultUnlockedIntegration {
+public class VaultUnlockedIntegration {
 
     private static FinalEconomyVault2 economy;
-
-    private VaultUnlockedIntegration() {
-    }
 
     public static boolean isPresent() {
         return FCReflectionUtil.getClasses().isClassLoaded("net.cfh.vault.VaultUnlocked");

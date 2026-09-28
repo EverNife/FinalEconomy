@@ -14,12 +14,9 @@ import org.bukkit.plugin.ServicesManager;
  * {@code net.milkbowl.vault2.*} type: the JVM links the references of a method only when it runs,
  * and no method of this class runs unless {@link #isPresent()} said yes.</p>
  */
-public final class VaultUnlockedIntegration {
+public class VaultUnlockedIntegration {
 
     private static FinalEconomyVault2 economy;
-
-    private VaultUnlockedIntegration() {
-    }
 
     public static boolean isPresent() {
         return FCReflectionUtil.getClasses().isClassLoaded("net.milkbowl.vault2.economy.Economy");
