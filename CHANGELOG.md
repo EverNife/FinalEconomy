@@ -14,7 +14,8 @@ there. Contract changes are listed in [CONTRACT-CHANGES.md](CONTRACT-CHANGES.md)
 
 - **Balances move into EverNifeCore's storage, one wallet per account.** The 2.x `FinalEconomy.money`
   of every player file is imported once on the first boot, rounded to the cent, and the imported
-  amount stays on record next to the account it went into. Linking two players adds their balances.
+  amount stays on record next to the account it went into. Linking two players adds their balances;
+  when two servers of a network write the same account at once, the stored balance wins.
 - **Money is exact**: balances are `BigDecimal` with two decimals instead of `double`.
 - **`EconomyUpdateEvent` is posted on the EverNifeCore event bus** (`common.event`), carries the
   account id and the balance before and after, and fires only when the balance changes. A Bukkit
@@ -26,10 +27,13 @@ there. Contract changes are listed in [CONTRACT-CHANGES.md](CONTRACT-CHANGES.md)
 - **Vault answers changed** - formatted amounts, `hasAccount(name)` for unknown names, banks,
   rounding, offline reads and account creation for a player the server never saw; see
   CONTRACT-CHANGES.md for each one.
+- **`/pay` refuses a player who shares your wallet** - yourself, or a player linked into your account.
+- **Loads before EverNifeCore with a hard dependency on Vault only**, so the core finds this economy
+  when it enables.
 - **Message placeholders use `${name}`**, and the admin command's texts moved to `CMDFinalEconomy.*`
   in `lang_XX.yml`.
 - **The API moved** to `br.com.finalcraft.finaleconomy.common.*` and is published as
-  `br.com.finalcraft:finaleconomy-common`, with sources and javadoc jars. Other plugins move money
+  `br.com.finalcraft:finaleconomy-common` on `maven.petrus.dev/public`, with sources and javadoc jars. Other plugins move money
   through EverNifeCore's `FCEcoUtil` or Vault.
 
 ### Fixed
