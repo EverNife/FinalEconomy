@@ -28,8 +28,6 @@ there. Contract changes are listed in [CONTRACT-CHANGES.md](CONTRACT-CHANGES.md)
   rounding, offline reads and account creation for a player the server never saw; see
   CONTRACT-CHANGES.md for each one.
 - **`/pay` refuses a player who shares your wallet** - yourself, or a player linked into your account.
-- **Loads before EverNifeCore with a hard dependency on Vault only**, so the core finds this economy
-  when it enables.
 - **Message placeholders use `${name}`**, and the admin command's texts moved to `CMDFinalEconomy.*`
   in `lang_XX.yml`.
 - **The API moved** to `br.com.finalcraft.finaleconomy.common.*` and is published as
