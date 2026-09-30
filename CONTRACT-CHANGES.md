@@ -12,6 +12,9 @@ Status: pending review (the owner replaces it with "approved <date>"). Anything 
 | Message | PT_BR `MONEY_WAS_SET_FOR_YOUR_ACCOUNT`: `Seu saldo foi alterdo de ...` | `Seu saldo foi alterado de ...` | typo; a `lang_pt_BR.yml` already on disk keeps its own text |
 | Message | PT_BR `CMDPay.NOT_ENOUGH_MONEY`: `Você não tem money suficiente` | `Você não tem dinheiro suficiente` | an English word in the Portuguese text |
 | Message | PT_BR `/eco take` "not enough money": `$<player> não possui dinheiro suficiente` | `<player> não possui dinheiro suficiente` | a stray `$` before the name, the same fix as the English text |
+| Message | `/eco set` answered from the key `CMDEco.SET_SUCESS`, EN `<player> balance's was set to $<balance>` (`CMDEco.java:112-114`) | key `CMDFinalEconomy.SET_SUCCESS` (field `CMDFinalEconomy.SET_SUCCESS`), EN `<player>'s balance was set to $<balance>` | typos in the key and in the text |
+| Message | `/pay` told the payer `You have payed $<amount> to <player>.` (`CMDPay.java:19`) | `You have paid $<amount> to <player>.` | typo |
+| Message | PT_BR help of `/eco give` and `/eco take`: `... de money para um jogador!` / `... de money de um jogador!` (`CMDEco.java:38,78`) | `... de dinheiro para um jogador!` / `... de dinheiro de um jogador!` | an English word in the Portuguese text |
 | Placeholder | `%finaleconomy_top_position%` ranked each player | ranks the account - linked identities share one wallet and one position | the balance belongs to the account in 3.x |
 | Placeholder | `%finaleconomy_top_<n>_money%` / `_name` past the last entry answered `[Cannot get Top-<n> because there is only <x> players on the database.]` | `... only <x> accounts on the database.]` | the ranking counts accounts, and linked identities share one |
 | Placeholder | `%finaleconomy_money%` always answered | answers `-` while the player's account row is not in memory | a placeholder resolves on the server thread and never reads storage |

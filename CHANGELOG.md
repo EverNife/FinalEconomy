@@ -50,8 +50,10 @@ there. Contract changes are listed in [CONTRACT-CHANGES.md](CONTRACT-CHANGES.md)
 - **A Vault or EverNifeCore call for a player the server never saw** answers a zero balance and
   refuses transactions with a reason, instead of throwing.
 - **`/eco take`'s "not enough money" text** no longer reads `$<player> does not have enought money`.
-- **Portuguese texts**: `alterdo` reads `alterado`, `/pay` says `dinheiro` instead of `money`, and
-  `/eco take` lost the stray `$` before the player's name.
+- **Portuguese texts**: `alterdo` reads `alterado`, `/pay` and the help of `/eco give` and `/eco take`
+  say `dinheiro` instead of `money`, and `/eco take` lost the stray `$` before the player's name.
+- **English texts**: `/pay` says `You have paid`, and `/eco set` says `<player>'s balance was set to`
+  under the key `CMDFinalEconomy.SET_SUCCESS`.
 
 ### Added
 

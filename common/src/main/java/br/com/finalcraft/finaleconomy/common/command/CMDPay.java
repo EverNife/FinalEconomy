@@ -20,7 +20,7 @@ public class CMDPay {
     @FCLocale(lang = LocaleType.PT_BR, text = "§e§l ▶ §cVocê não tem dinheiro suficiente. Seu saldo atual: §e$${balance}")
     public static LocaleMessage NOT_ENOUGH_MONEY;
 
-    @FCLocale(lang = LocaleType.EN_US, text = "§2§l ▶ §aYou have payed $${amount} to ${receiver}.")
+    @FCLocale(lang = LocaleType.EN_US, text = "§2§l ▶ §aYou have paid $${amount} to ${receiver}.")
     @FCLocale(lang = LocaleType.PT_BR, text = "§2§l ▶ §aVocê pagou $${amount} para o jogador ${receiver}.")
     public static LocaleMessage PAY_SUCCESS_SENDER;
 

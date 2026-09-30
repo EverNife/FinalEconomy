@@ -50,7 +50,7 @@ public class CMDFinalEconomy {
             subcmd = {"give", "add"},
             locales = {
                     @FCLocale(lang = LocaleType.EN_US, text = "§bGive a specific amount of money to a player!"),
-                    @FCLocale(lang = LocaleType.PT_BR, text = "§bDá uma quantidade específica de money para um jogador!")
+                    @FCLocale(lang = LocaleType.PT_BR, text = "§bDá uma quantidade específica de dinheiro para um jogador!")
             }
     )
     public void give(FCommandSender sender, @Arg("<Player>") PlayerData target,
@@ -92,7 +92,7 @@ public class CMDFinalEconomy {
             subcmd = {"take", "remove"},
             locales = {
                     @FCLocale(lang = LocaleType.EN_US, text = "§bRemove a specific amount of money from a player!"),
-                    @FCLocale(lang = LocaleType.PT_BR, text = "§bRemove uma quantidade específica de money de um jogador!")
+                    @FCLocale(lang = LocaleType.PT_BR, text = "§bRemove uma quantidade específica de dinheiro de um jogador!")
             }
     )
     public void take(FCommandSender sender, @Arg("<Player>") PlayerData target,
@@ -130,9 +130,9 @@ public class CMDFinalEconomy {
     // SET
     // -----------------------------------------------------------------------------------------------------------------------------//
 
-    @FCLocale(lang = LocaleType.EN_US, text = "§2§l ▶ §a${player} balance's was set to §e$${balance}")
+    @FCLocale(lang = LocaleType.EN_US, text = "§2§l ▶ §a${player}'s balance was set to §e$${balance}")
     @FCLocale(lang = LocaleType.PT_BR, text = "§2§l ▶ §aO Saldo do jogador ${player} foi definido para §e$${balance}")
-    public static LocaleMessage SET_SUCESS;
+    public static LocaleMessage SET_SUCCESS;
 
     @FCLocale(lang = LocaleType.EN_US, text = "§2§l ▶ §eYour balance was changed from $${old_balance} to $${new_balance}.")
     @FCLocale(lang = LocaleType.PT_BR, text = "§2§l ▶ §eSeu saldo foi alterado de $${old_balance} para $${new_balance}.")
@@ -151,7 +151,7 @@ public class CMDFinalEconomy {
         String oldBalance = wallet.getMoneyFormatted();
         wallet.setMoney(BigDecimal.valueOf(amount));
 
-        SET_SUCESS
+        SET_SUCCESS
                 .addPlaceholder("player", target.getName())
                 .addPlaceholder("balance", wallet.getMoneyFormatted())
                 .send(sender);
