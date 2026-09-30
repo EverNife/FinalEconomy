@@ -1,0 +1,62 @@
+package br.com.finalcraft.finaleconomy.minecraft;
+
+import br.com.finalcraft.evernifecore.ecplugin.ECPluginData;
+import br.com.finalcraft.evernifecore.ecplugin.ECPluginManager;
+import br.com.finalcraft.finaleconomy.common.FinalEconomy;
+import br.com.finalcraft.finaleconomy.common.economy.FinalEconomyProvider;
+import br.com.finalcraft.finaleconomy.minecraft.vault.FinalEconomyVault1;
+import br.com.finalcraft.finaleconomy.minecraft.vault.VaultUnlockedIntegration;
+import net.milkbowl.vault.economy.Economy;
+import org.bukkit.plugin.ServicePriority;
+import org.bukkit.plugin.ServicesManager;
+
+/**
+ * The Bukkit side of {@link FinalEconomy}: the shared wiring plus publishing this plugin as the server's
+ * economy. {@link FinalEconomyBukkitPlugin} drives it from its own enable and disable, since the Bukkit
+ * main class cannot extend EverNifeCore's plugin base.
+ */
+public class FinalEconomyBukkitBootstrap implements FinalEconomy {
+
+    private final FinalEconomyBukkitPlugin plugin;
+    private final FinalEconomyVault1 vaultEconomy = new FinalEconomyVault1();
+
+    public FinalEconomyBukkitBootstrap(FinalEconomyBukkitPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    /** The core keys a plugin's data by its Bukkit instance, never by this delegate. */
+    @Override
+    public ECPluginData getPluginData() {
+        return ECPluginManager.getOrCreateECorePluginData(plugin);
+    }
+
+    /**
+     * Registered after the shared wiring, not before it: the balance section has to be registered
+     * before anything can be charged through these services. Both are inside the same enable, so
+     * they are still up before any other plugin is asked to work.
+     */
+    @Override
+    public void onECPluginEnablePost() {
+        ServicesManager servicesManager = plugin.getServer().getServicesManager();
+
+        getLog().info("Integrating to VAULT...");
+        servicesManager.register(Economy.class, vaultEconomy, plugin, ServicePriority.Highest);
+
+        if (VaultUnlockedIntegration.isPresent()) {
+            getLog().info("Integrating to VAULT v2...");
+            VaultUnlockedIntegration.register(servicesManager, plugin);
+        }
+
+        FinalEconomyProvider.install(vaultEconomy);
+    }
+
+    @Override
+    public void onECPluginShutdownPost() {
+        FinalEconomyProvider.uninstall();
+        ServicesManager servicesManager = plugin.getServer().getServicesManager();
+        servicesManager.unregister(Economy.class, vaultEconomy);
+        if (VaultUnlockedIntegration.isPresent()) {
+            VaultUnlockedIntegration.unregister(servicesManager);
+        }
+    }
+}

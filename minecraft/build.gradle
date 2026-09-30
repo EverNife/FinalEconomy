@@ -17,6 +17,19 @@ dependencies {
     // :common bridge to Bukkit's ServicesManager.
     compileOnly 'com.github.MilkBowl:VaultAPI:1.7.1'
     compileOnly 'net.cfh.vault:VaultUnlocked:2.18.3'
+
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    // The main class is loaded in isolation, from these two paths only, to prove it links without EverNifeCore.
+    doFirst {
+        systemProperty 'finaleconomy.mainClasses', sourceSets.main.output.classesDirs.asPath
+        systemProperty 'finaleconomy.spigotApi', configurations.compileClasspath.find { it.name.startsWith('spigot-api') }.absolutePath
+    }
 }
 
 shadowJar {
