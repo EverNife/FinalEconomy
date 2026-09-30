@@ -33,7 +33,8 @@ there. Contract changes are listed in [CONTRACT-CHANGES.md](CONTRACT-CHANGES.md)
   so the plugin writes new ones: the old files hold the keys under their 2.x names, the `%name%` syntax and the
   texts fixed below, and never receive the new `CMDPay.SAME_WALLET` text.
 - **Commands, pages and the console follow EverNifeCore 3.x**: a failing command answers with an
-  error message, `/eco reload` also tells the console, `/baltop` is framed by the core's page
+  error message, a word starting with `-` (`-abc`) is refused as an unknown flag - `/eco reload -abc`
+  included -, `/eco reload` also tells the console, `/baltop` is framed by the core's page
   layout, a runtime disable takes the commands back, `config.yml` gains a `DebugMode` block and the
   enable ends with `FinalEconomy successfully enabled!` - see CONTRACT-CHANGES.md.
 - **The API moved** to `br.com.finalcraft.finaleconomy.common.*` and is published as
