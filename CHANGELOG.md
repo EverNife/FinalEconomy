@@ -22,8 +22,8 @@ there. Contract changes are listed in [CONTRACT-CHANGES.md](CONTRACT-CHANGES.md)
   `@EventHandler` still hears it.
 - **`/baltop all` is gated by `evernifecore.pageviewer.all`**, the core's node for every "all" page;
   `finaleconomy.command.balancetop.all` is gone.
-- **`Settings.moneyFormatLocale` is now `Settings.Money.locale`** - set it again on a server that does
-  not use `en-US`. `Settings.allowAsyncEconomyChanges` is gone.
+- **`Settings.moneyFormatLocale` is now `Settings.Money.locale`**; the first load moves the value over
+  and drops the old key. `Settings.allowAsyncEconomyChanges` is gone.
 - **Vault answers changed** - formatted amounts, `hasAccount(name)` for unknown names, banks,
   rounding, offline reads and account creation for a player the server never saw; see
   CONTRACT-CHANGES.md for each one.
@@ -32,9 +32,15 @@ there. Contract changes are listed in [CONTRACT-CHANGES.md](CONTRACT-CHANGES.md)
   in `lang_XX.yml`. Delete `localization/lang_en_US.yml` and `lang_pt_BR.yml` from the data folder
   so the plugin writes new ones: the old files hold the keys under their 2.x names, the `%name%` syntax and the
   texts fixed below, and never receive the new `CMDPay.SAME_WALLET` text.
+- **Commands, pages and the console follow EverNifeCore 3.x**: a failing command answers with an
+  error message, `/eco reload` also tells the console, `/baltop` is framed by the core's page
+  layout, a runtime disable takes the commands back, `config.yml` gains a `DebugMode` block and the
+  enable ends with `FinalEconomy successfully enabled!` - see CONTRACT-CHANGES.md.
 - **The API moved** to `br.com.finalcraft.finaleconomy.common.*` and is published as
   `br.com.finalcraft:finaleconomy-common` on `maven.petrus.dev/public`, with sources and javadoc jars. Other plugins move money
-  through EverNifeCore's `FCEcoUtil` or Vault.
+  through EverNifeCore's `FCEcoUtil` or Vault. `FinalEconomy.get()` answers the shared bootstrap,
+  which on Bukkit is not the `JavaPlugin`: the Bukkit main class loads before EverNifeCore and stays
+  a plain `JavaPlugin`.
 
 ### Fixed
 
