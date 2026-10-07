@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 Rebuilt on EverNifeCore 3.x: the economy lives in a platform-neutral `common` module, the Bukkit
 plugin publishes it through Vault and VaultUnlocked, and a Hytale plugin publishes the same economy
-there. Contract changes are listed in [CONTRACT-CHANGES.md](CONTRACT-CHANGES.md).
+there.
 
 ### Changed
 
@@ -25,20 +25,19 @@ there. Contract changes are listed in [CONTRACT-CHANGES.md](CONTRACT-CHANGES.md)
 - **`Settings.moneyFormatLocale` is now `Settings.Money.locale`**; the first load moves the value over
   and drops the old key. `Settings.allowAsyncEconomyChanges` is gone.
 - **Vault answers changed** - formatted amounts, `hasAccount(name)` for unknown names, banks,
-  rounding, offline reads and account creation for a player the server never saw; see
-  CONTRACT-CHANGES.md for each one.
+  rounding, offline reads and account creation for a player the server never saw.
 - **`/pay` refuses a player who shares your wallet** - yourself, or a player linked into your account.
 - **Message placeholders use `${name}`**, and the admin command's texts moved to `CMDFinalEconomy.*`
   in `lang_XX.yml`. Delete `localization/lang_en_US.yml` and `lang_pt_BR.yml` from the data folder
   so the plugin writes new ones: the old files hold the keys under their 2.x names, the `%name%` syntax and the
   texts fixed below, and never receive the new `CMDPay.SAME_WALLET` text.
 - **Commands, pages and the console follow EverNifeCore 3.x**: a failing command answers with an
-  error message, a word starting with `-` (`-abc`) is refused as an unknown flag - `/eco reload -abc`
-  included -, `/eco reload` also tells the console, `/baltop` is framed by the core's page
+  error message, `/eco <word>` that names no subcommand lists the ones you may use, `/eco reload`
+  also tells the console, `/baltop` is framed by the core's page
   layout, a runtime disable takes the commands back, `config.yml` gains a `DebugMode` block and the
-  enable ends with `FinalEconomy successfully enabled!` - see CONTRACT-CHANGES.md.
+  enable ends with `FinalEconomy successfully enabled!`.
 - **The API moved** to `br.com.finalcraft.finaleconomy.common.*` and is published as
-  `br.com.finalcraft:finaleconomy-common` on `maven.petrus.dev/public`, with sources and javadoc jars. Other plugins move money
+  `br.com.finalcraft:finaleconomy-common` to Maven Local, with sources and javadoc jars. Other plugins move money
   through EverNifeCore's `FCEcoUtil` or Vault. `FinalEconomy.get()` answers the shared bootstrap,
   which on Bukkit is not the `JavaPlugin`: the Bukkit main class loads before EverNifeCore and stays
   a plain `JavaPlugin`.
