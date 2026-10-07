@@ -7,6 +7,7 @@ import br.com.finalcraft.finaleconomy.common.economy.FinalEconomyProvider;
 import br.com.finalcraft.finaleconomy.minecraft.vault.FinalEconomyVault1;
 import br.com.finalcraft.finaleconomy.minecraft.vault.VaultUnlockedIntegration;
 import net.milkbowl.vault.economy.Economy;
+import org.bukkit.Server;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.ServicesManager;
 
@@ -48,6 +49,32 @@ public class FinalEconomyBukkitBootstrap implements FinalEconomy {
         }
 
         FinalEconomyProvider.install(vaultEconomy);
+    }
+
+    /**
+     * The shared first tick registers the commands after the server has already built the command
+     * tree it sends to players; on a hybrid (Arclight) a player then gets "Unknown command" for them
+     * while the console runs them fine. Rebuilding that tree right after puts them in.
+     */
+    @Override
+    public Runnable runOnFirstTick() {
+        Runnable registerCommands = FinalEconomy.super.runOnFirstTick();
+        return () -> {
+            registerCommands.run();
+            syncCommandsToPlayers();
+        };
+    }
+
+    //CraftServer#syncCommands is not Bukkit API, and does not exist before 1.13 (no command tree to send)
+    private void syncCommandsToPlayers() {
+        Server server = plugin.getServer();
+        try {
+            server.getClass().getMethod("syncCommands").invoke(server);
+        } catch (NoSuchMethodException legacyServer) {
+            //nothing to sync
+        } catch (ReflectiveOperationException e) {
+            getLog().warning("Could not send the commands to the players' command tree: {}", e.toString());
+        }
     }
 
     @Override
