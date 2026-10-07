@@ -1,6 +1,9 @@
 package br.com.finalcraft.finaleconomy.minecraft;
 
 import br.com.finalcraft.evernifecore.ecplugin.annotations.ECPlugin;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.server.PluginDisableEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -10,12 +13,16 @@ import org.bukkit.plugin.java.JavaPlugin;
  * any class loader, so neither its superclass nor its interfaces may be EverNifeCore types - the class
  * would fail to load. Everything that names the core lives in {@link FinalEconomyBukkitBootstrap},
  * which is first touched in {@link #onEnable()}, when every plugin jar has been loaded.</p>
+ *
+ * <p>The same order works against it on the way out: Bukkit disables EverNifeCore first and closes its
+ * class loader, so this plugin shuts its bootstrap down when the core's disable is announced, while
+ * the core is still up.</p>
  */
 @ECPlugin(
         spigotID = "97740",
         bstatsID = "13365"
 )
-public class FinalEconomyBukkitPlugin extends JavaPlugin {
+public class FinalEconomyBukkitPlugin extends JavaPlugin implements Listener {
 
     private FinalEconomyBukkitBootstrap bootstrap;
 
@@ -29,11 +36,24 @@ public class FinalEconomyBukkitPlugin extends JavaPlugin {
             }
             throw coreMissing;
         }
+        getServer().getPluginManager().registerEvents(this, this);
         bootstrap.runECPluginEnable();
+    }
+
+    /** Fired before the core's own disable runs and before its classes are unloaded. */
+    @EventHandler
+    public void onCoreDisable(PluginDisableEvent event) {
+        if (event.getPlugin().getName().equals("EverNifeCore")) {
+            shutdownBootstrap();
+        }
     }
 
     @Override
     public void onDisable() {
+        shutdownBootstrap();
+    }
+
+    private void shutdownBootstrap() {
         if (bootstrap != null) {
             bootstrap.runECPluginShutdown();
             bootstrap = null;
