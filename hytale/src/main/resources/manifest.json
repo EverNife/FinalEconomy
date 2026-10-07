@@ -1,5 +1,5 @@
 {
-  "Group": "br.com.finalcraft",
+  "Group": "EverNife",
   "Name": "FinalEconomy",
   "Version": "${version}",
   "Description": "A SIMPLE economy system with a single money type, published through VaultUnlocked",
@@ -14,7 +14,6 @@
     "EverNife:EverNifeCore": "*"
   },
   "OptionalDependencies": {
-    "HelpChat:PlaceholderAPI": "*",
     "TheNewEconomy:VaultUnlocked": "*"
   },
   "DisabledByDefault": false,
