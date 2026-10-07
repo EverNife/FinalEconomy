@@ -54,21 +54,8 @@ test {
 }
 
 // The balance-change event a sibling listens to lives in this module, so this is the artifact it
-// compiles against (compileOnly: the server provides the plugin at runtime).
+// compiles against (compileOnly: the server provides the plugin at runtime). Published to Maven Local only.
 publishing {
-    repositories {
-        maven {
-            name = 'PetrusRepo'
-            url = 'https://maven.petrus.dev/public'
-            credentials {
-                username = System.env.PETRUSMAVEN_ACTOR
-                password = System.env.PETRUSMAVEN_TOKEN
-            }
-            authentication {
-                basic(BasicAuthentication)
-            }
-        }
-    }
     publications {
         common(MavenPublication) {
             artifactId = 'finaleconomy-common'
