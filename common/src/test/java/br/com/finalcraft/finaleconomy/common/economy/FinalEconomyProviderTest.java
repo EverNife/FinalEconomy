@@ -2,7 +2,11 @@ package br.com.finalcraft.finaleconomy.common.economy;
 
 import br.com.finalcraft.evernifecore.EverNifeCore;
 import br.com.finalcraft.evernifecore.config.ConfigFactory;
+import br.com.finalcraft.evernifecore.economy.Currencies;
+import br.com.finalcraft.evernifecore.economy.CurrencyOwner;
 import br.com.finalcraft.evernifecore.economy.EcoResponse;
+import br.com.finalcraft.evernifecore.logic.Caller;
+import br.com.finalcraft.evernifecore.testing.Plugins;
 import br.com.finalcraft.evernifecore.economy.IEconomyProvider;
 import br.com.finalcraft.evernifecore.playerdata.PlayerController;
 import br.com.finalcraft.evernifecore.testing.EconomyConformance;
@@ -54,8 +58,10 @@ class FinalEconomyProviderTest {
 
     @Test
     void holdsTheCoreEconomyContract() {
-        assertEquals(Collections.emptyList(),
-                EconomyConformance.checkMutating(new FinalEconomyProvider(null), PLAYER));
+        EverNifeCore.getProviders().getBaseProvider().register(IEconomyProvider.class, new FinalEconomyProvider(null));
+
+        assertEquals(Collections.emptyList(), EconomyConformance.checkMutating(Currencies.money(), CurrencyOwner.player(PLAYER),
+                Caller.of(Plugins.fakePluginData("FinalEconomyTest", dir.toFile()), "conformance")));
     }
 
     @Test

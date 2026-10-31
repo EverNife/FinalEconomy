@@ -1,5 +1,6 @@
 package br.com.finalcraft.finaleconomy.common.command;
 
+import br.com.finalcraft.evernifecore.economy.EcoResponse;
 import br.com.finalcraft.evernifecore.api.common.player.FPlayer;
 import br.com.finalcraft.evernifecore.commands.finalcmd.annotations.Arg;
 import br.com.finalcraft.evernifecore.commands.finalcmd.annotations.FinalCMD;
@@ -49,15 +50,13 @@ public class CMDPay {
             return;
         }
 
-        if (!playerData.hasMoney(value)) {
+        EcoResponse paid = EconomyService.transfer(player.getUniqueId(), target.getUniqueId(), value);
+        if (!paid.isSuccess()) {
             NOT_ENOUGH_MONEY
                     .addPlaceholder("balance", playerData.getMoneyFormatted())
                     .send(player);
             return;
         }
-
-        playerData.removeMoney(value);
-        targetWallet.addMoney(value);
 
         PAY_SUCCESS_SENDER
                 .addPlaceholder("amount", FCMathUtil.toString(amount))

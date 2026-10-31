@@ -1,5 +1,6 @@
 package br.com.finalcraft.finaleconomy.common.config;
 
+import br.com.finalcraft.finaleconomy.common.config.settings.NetworkSettings;
 import br.com.finalcraft.everyconfig.config.Config;
 import br.com.finalcraft.finaleconomy.common.config.settings.BaltopSettings;
 import br.com.finalcraft.finaleconomy.common.config.settings.MoneySettings;
@@ -23,6 +24,7 @@ public class FESettings {
     private final BaltopSettings baltop;
     private final NotificationSettings notification;
     private final PlaceholderSettings placeholders;
+    private final NetworkSettings network;
     private final NumberFormat moneyFormat;
 
     public FESettings(Config config) {
@@ -30,6 +32,7 @@ public class FESettings {
         this.baltop = config.getOrMergeValue("Settings.Baltop", new BaltopSettings());
         this.notification = config.getOrMergeValue("Settings.Notification", new NotificationSettings());
         this.placeholders = config.getOrMergeValue("Settings.Placeholders", new PlaceholderSettings());
+        this.network = config.getOrMergeValue("Settings.Network", new NetworkSettings());
         this.moneyFormat = money.newFormatter();
     }
 
@@ -47,6 +50,10 @@ public class FESettings {
 
     public PlaceholderSettings getPlaceholders() {
         return placeholders;
+    }
+
+    public NetworkSettings getNetwork() {
+        return network;
     }
 
     /**

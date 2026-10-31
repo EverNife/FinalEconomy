@@ -10,6 +10,20 @@ A plugin de that handles economy for a server (using EverNifeCore as main depend
 
 * This plugin requires [EverNifeCore](https://github.com/evernife/EverNifeCore)
 
+### Network mode
+
+On a network whose servers share the account storage (MariaDB, PostgreSQL or Mongo), `config.yml` decides how careful a
+debit is (`Settings.Network`):
+
+    Settings:
+      Network:
+        mode: auto            # auto | on | off - auto is on only with a live cache-sync transport (Redis or a native feed)
+        attentionSeconds: 10  # an account another server just wrote stays under attention this long
+        spendBatchSeconds: 1  # the first debit of a burst is written at once, the rest grouped this often
+
+`/eco debug network` shows the resolved mode and its counters (synchronous reloads, grouped writes, conflicts merged by
+delta, audited debts).
+
 ### Placeholders
 
     ● %finaleconomy_money% //Current player's money amount

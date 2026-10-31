@@ -1,16 +1,21 @@
 package br.com.finalcraft.finaleconomy.common.data;
 
 import br.com.finalcraft.evernifecore.EverNifeCore;
+import br.com.finalcraft.evernifecore.economy.EcoResponse;
 import br.com.finalcraft.evernifecore.playerdata.AccountSection;
 import br.com.finalcraft.evernifecore.playerdata.PlayerController;
+import br.com.finalcraft.everydatabase.changefeed.ChangeEvent;
 import br.com.finalcraft.everydatabase.query.Indexed;
 import br.com.finalcraft.everydatabase.query.Query;
 import br.com.finalcraft.everydatabase.query.QueryOptions;
+import br.com.finalcraft.everylibs.util.numberwrapper.Balance;
+import br.com.finalcraft.everylibs.util.numberwrapper.NumericSpec;
 import br.com.finalcraft.finaleconomy.common.config.ConfigManager;
-import br.com.finalcraft.finaleconomy.common.event.EconomyUpdateEvent;
+import br.com.finalcraft.finaleconomy.common.network.NetworkMode;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -21,103 +26,217 @@ import java.util.concurrent.CompletableFuture;
  * live instance, so a name or an online state has to come from the {@code PlayerData} the caller
  * already has.</p>
  *
- * <p><b>The balance is a {@link BigDecimal}</b>, so cents add up exactly and a long chain of small
- * transactions cannot drift the way binary floating point does.</p>
+ * <p><b>The balance is an exact decimal behind a compare-and-set</b> ({@link Balance} under
+ * {@link NumericSpec#MONEY}): {@link #take} either takes the whole amount or nothing, whichever thread
+ * calls it - two linked identities spending at once on two Hytale worlds cannot overdraw. Every change
+ * runs under the section's flush lock too, because a write-conflict merge replaces the balance and a
+ * debit racing it would otherwise be lost.</p>
+ *
+ * <p><b>A write conflict keeps both servers' money.</b> The section remembers how much THIS server
+ * changed the balance since the backend last confirmed a write ({@link #getUnflushedDelta()}); a
+ * conflict answers the stored balance plus that delta. The result may be below zero - money spent on
+ * two servers at once - and is then logged as debt; {@link #take} refuses until it is paid back.</p>
  */
 public class FEPlayerData extends AccountSection<FEPlayerData> {
 
     /** Money is counted to the cent; every stored balance is rounded to this scale. */
-    public static final int SCALE = 2;
+    public static final int SCALE = NumericSpec.MONEY.getScale();
 
-    private BigDecimal money = BigDecimal.ZERO;
+    //the stored form is the plain number it always was: written by encodeMoney, read by decodeMoney
+    private Balance money = Balance.of(NumericSpec.MONEY);
 
     /**
      * The balance as a plain double, kept in step with {@link #money} for one purpose: ordering the
      * ranking inside the backend. The storage index knows only the types in
-     * {@code IndexHint.FieldType}, whose widest number is DOUBLE, so a {@code BigDecimal} cannot
-     * carry the index itself. Ordering by an approximation is harmless - two balances close enough
-     * for the rounding to swap them render the same on screen - while the authoritative value stays
-     * exact. Drop this field once the storage layer indexes decimals.
+     * {@code IndexHint.FieldType}, whose widest number is DOUBLE, so a decimal cannot carry the index
+     * itself. Drop this field once the storage layer indexes decimals.
      */
     @Indexed
     private double moneyIndex = 0D;
+
+    /** What this server changed and the backend has not confirmed yet. Guarded by the flush lock. */
+    @JsonIgnore
+    private transient BigDecimal unflushed = BigDecimal.ZERO;
+
+    /** The part of {@link #unflushed} the last encode carried - what an {@code onFlushed} confirms. */
+    @JsonIgnore
+    private transient BigDecimal encodedDelta = BigDecimal.ZERO;
+
+    /** Attention and spend-burst bookkeeping of the network mode. */
+    @JsonIgnore
+    private final transient NetworkMode.AccountState networkState = new NetworkMode.AccountState();
 
     public FEPlayerData() {
         // Required no-arg constructor (Jackson + transient default seeding).
     }
 
+    // ---- stored form ------------------------------------------------------------------------------
+
+    /** Every write passes here, so the delta it carries is captured atomically with the number written. */
+    @JsonProperty("money")
+    private BigDecimal encodeMoney() {
+        lock.lock();
+        try {
+            encodedDelta = unflushed;
+            return money.get();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @JsonProperty("money")
+    private void decodeMoney(BigDecimal stored) {
+        this.money = Balance.of(NumericSpec.MONEY, stored == null ? BigDecimal.ZERO : stored);
+    }
+
+    // ---- convergence ------------------------------------------------------------------------------
+
     /**
      * Linked identities ADD UP: fusing two wallets into one account has to keep what both held. A
-     * concurrent-write conflict keeps the backend's version instead - there the inputs are two views
-     * of one wallet, and adding them would credit the shared part twice.
+     * concurrent-write conflict answers the backend's balance plus what this server changed and the
+     * backend never saw - the delta of a debit made here is not dropped, and the result may be a debt.
      */
     @Override
     public FEPlayerData merge(List<FEPlayerData> others, MergeReason reason) {
         if (reason == MergeReason.WRITE_CONFLICT && !others.isEmpty()) {
-            return copyOf(others.get(0).money);
+            BigDecimal stored = others.get(0).getMoney();
+            BigDecimal delta = getUnflushedDelta();
+            FEPlayerData merged = copyOf(stored.add(delta));
+            NetworkMode.get().getStats().conflictResolvedByDelta();
+            if (merged.getMoney().signum() < 0) {
+                NetworkMode.get().getStats().debtByMerge();
+                EverNifeCore.getLog().warning("FinalEconomy: audited debt on account {} - the backend held {}, this server"
+                        + " had changed it by {}, so the balance is now {}. Debits are refused until it is paid back.",
+                        getAccountId(), stored.toPlainString(), delta.toPlainString(), merged.getMoney().toPlainString());
+            }
+            return merged;
         }
 
-        BigDecimal total = this.money;
+        BigDecimal total = getMoney();
         for (FEPlayerData other : others) {
-            total = total.add(other.money);
+            total = total.add(other.getMoney());
         }
         return copyOf(total);
     }
 
     private static FEPlayerData copyOf(BigDecimal balance) {
         FEPlayerData copy = new FEPlayerData();
-        copy.money = normalize(balance);
-        copy.moneyIndex = copy.money.doubleValue();
+        copy.money = Balance.of(NumericSpec.MONEY, balance);
+        copy.moneyIndex = copy.money.get().doubleValue();
         return copy;
     }
 
+    @Override
+    protected void onFlushed() {
+        lock.lock();
+        try {
+            // ponytail: one capture slot - two writes of one row in flight at once (a forceSave racing the tick)
+            // may confirm the later encode's delta early; a FIFO of captures is the upgrade if that shows up
+            unflushed = unflushed.subtract(encodedDelta);
+            encodedDelta = BigDecimal.ZERO;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Override
+    protected void onRemoteChange(ChangeEvent event) {
+        NetworkMode.get().remoteChange(this, event.version());
+    }
+
+    // ---- balance ----------------------------------------------------------------------------------
+
     public BigDecimal getMoney() {
-        return money;
+        return money.get();
     }
 
-    public boolean hasMoney(BigDecimal amount) {
-        return money.compareTo(amount) >= 0;
+    public boolean has(BigDecimal amount) {
+        return money.has(amount);
     }
 
-    public void addMoney(BigDecimal amount) {
-        applyBalance(money.add(amount));
+    /**
+     * Takes {@code amount >= 0} only if the whole of it can leave, from any thread. Under network
+     * attention, first absorbs another server's write that this instance has not seen yet.
+     */
+    public EcoResponse take(BigDecimal amount) {
+        NetworkMode network = NetworkMode.get();
+        network.beforeDebit(this);
+        BigDecimal after;
+        lock.lock();
+        try {
+            if (!money.tryTake(amount)) {
+                return EcoResponse.insufficientFunds(amount, money.get());
+            }
+            after = changed(amount.negate());
+        } finally {
+            lock.unlock();
+        }
+        network.afterDebit(this);
+        return EcoResponse.success(amount, after);
     }
 
-    public void removeMoney(BigDecimal amount) {
-        applyBalance(money.subtract(amount));
+    /** Adds {@code amount >= 0} and returns the new balance; a gain is written on the regular flush. */
+    public BigDecimal give(BigDecimal amount) {
+        lock.lock();
+        try {
+            BigDecimal before = money.get();
+            money.give(amount);
+            return changed(money.get().subtract(before));
+        } finally {
+            lock.unlock();
+        }
     }
 
-    public void setMoney(BigDecimal amount) {
-        applyBalance(amount);
+    /**
+     * Replaces the balance with {@code amount} and returns the previous one. A set never creates debt -
+     * only a write-conflict merge can leave the balance below zero.
+     */
+    public BigDecimal set(BigDecimal amount) {
+        if (amount.signum() < 0) {
+            throw new IllegalArgumentException("A balance is set to zero or more, not " + amount.toPlainString()
+                    + " - only money spent on two servers at once can leave an account in debt.");
+        }
+        lock.lock();
+        try {
+            BigDecimal before = money.get();
+            money.set(amount);
+            changed(money.get().subtract(before));
+            return before;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /** Records an applied change of {@code delta}; called under the lock. Returns the balance now. */
+    private BigDecimal changed(BigDecimal delta) {
+        BigDecimal now = money.get();
+        if (delta.signum() != 0) {
+            unflushed = unflushed.add(delta);
+            moneyIndex = now.doubleValue();
+            markDirty();
+        }
+        return now;
+    }
+
+    /** What this server changed and the backend has not confirmed - what a write conflict re-applies. */
+    public BigDecimal getUnflushedDelta() {
+        lock.lock();
+        try {
+            return unflushed;
+        } finally {
+            lock.unlock();
+        }
     }
 
     /** The balance rendered the way {@code Settings.Money.locale} asks for. */
     public String getMoneyFormatted() {
-        return ConfigManager.settings.getMoneyFormat().format(money);
+        return ConfigManager.settings.getMoneyFormat().format(getMoney());
     }
 
-    /**
-     * A balance never goes below zero, whatever the caller asked to subtract. Announces the change
-     * only when there is one, and only when somebody is listening.
-     */
-    private void applyBalance(BigDecimal newBalance) {
-        BigDecimal rounded = normalize(newBalance);
+    // ---- network attention ------------------------------------------------------------------------
 
-        if (rounded.compareTo(money) == 0) {
-            return;
-        }
-
-        BigDecimal previous = money;
-        money = rounded;
-        moneyIndex = rounded.doubleValue();
-        markDirty();
-
-        EverNifeCore.getEventBus().postIfListened(EconomyUpdateEvent.class,
-                () -> new EconomyUpdateEvent(getAccountId(), previous, rounded));
-    }
-
-    private static BigDecimal normalize(BigDecimal value) {
-        return value.setScale(SCALE, RoundingMode.HALF_UP).max(BigDecimal.ZERO);
+    public NetworkMode.AccountState getNetworkState() {
+        return networkState;
     }
 
     /**
@@ -132,6 +251,6 @@ public class FEPlayerData extends AccountSection<FEPlayerData> {
         if (limit > 0) {
             options.limit(limit);
         }
-        return PlayerController.get().queryAccountSection(FEPlayerData.class, Query.all(), options.build());
+        return PlayerController.queryAccountSections(FEPlayerData.class, Query.all(), options.build());
     }
 }

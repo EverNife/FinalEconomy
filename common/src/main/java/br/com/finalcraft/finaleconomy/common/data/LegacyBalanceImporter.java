@@ -32,8 +32,7 @@ public class LegacyBalanceImporter {
      * the import correct on a server where something already was.</p>
      */
     public static CompletableFuture<Integer> claimPending() {
-        return PlayerController.get()
-                .querySection(FELegacyBalance.class, Query.eq("claimed", false), QueryOptions.none())
+        return PlayerController.querySections(FELegacyBalance.class, Query.eq("claimed", false), QueryOptions.none())
                 .thenCompose(LegacyBalanceImporter::claimAll)
                 .whenComplete((claimed, failure) -> {
                     if (failure != null) {
@@ -68,7 +67,7 @@ public class LegacyBalanceImporter {
                 if (account == null) {
                     return false;
                 }
-                account.addMoney(BigDecimal.valueOf(legacy.getMoney()));
+                account.give(BigDecimal.valueOf(legacy.getMoney()));
                 legacy.markClaimed();
                 return true;
             });

@@ -4,6 +4,32 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Debits are atomic per account**: the balance is a compare-and-set decimal, a withdraw either takes the whole
+  amount or nothing, and `/pay` is a transfer that gives the money back when the receiver cannot take it (a transfer
+  between two linked identities, which share one wallet, is refused). Two linked identities spending at once on two
+  Hytale worlds can no longer overdraw.
+- **A write conflict keeps both servers' money**: when two servers of a network write one account at once, the result
+  is the stored balance PLUS what this server changed and had not written yet, instead of the stored balance alone.
+  It may leave the balance below zero - money spent on two servers at once - which is logged as audited debt; debits
+  are refused until it is paid back. `/eco set` still refuses a negative amount.
+- **Network mode** (`Settings.Network.mode: auto|on|off`, default `auto`): on a shared network storage with a live
+  cache-sync transport, an account another server just wrote stays under attention for `attentionSeconds` (default
+  10), where a debit first absorbs that write - at most once per remote notice; the first debit of a burst is written
+  at once and the rest grouped into one write after `spendBatchSeconds` (default 1). A shared storage with no
+  transport is warned about at boot, with the storage.yml setting that fixes it. `/eco debug network` (permission
+  `finaleconomy.command.debug`) shows the resolved mode and its counters.
+- **`EconomyUpdateEvent` is gone - listen to EverNifeCore's `BalanceChangeEvent` instead**: every balance change is
+  announced once on the `money` currency (`Currencies.money()`), owner `CurrencyOwner.player(accountId)`, with its
+  cause; `/pay` also posts one `TransferEvent` with both legs. Migrating a listener: `EconomyUpdateEvent` ->
+  `BalanceChangeEvent` filtered by `getCurrency() == Currencies.money()`, `getOwner().getUuid()` is the account id,
+  `getBefore()`/`getAfter()` the two balances.
+- **`/baltop` and the top placeholders read a core `RankedList`** (`finaleconomy:baltop`, so `/ecpage` and the core's
+  `%evernifecore_top_[finaleconomy:baltop]_...%` reach it too); the `%finaleconomy_top_...%` names are kept.
+
 ## [2.0.1] - 2026-09-24
 
 Rebuilt on EverNifeCore 3.x: the economy lives in a platform-neutral `common` module, the Bukkit

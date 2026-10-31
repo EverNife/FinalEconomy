@@ -4,7 +4,10 @@ import br.com.finalcraft.evernifecore.ecplugin.ECBootstrap;
 import br.com.finalcraft.evernifecore.ecplugin.ECPluginData;
 import br.com.finalcraft.evernifecore.ecplugin.IECPluginBootstrap;
 import br.com.finalcraft.evernifecore.ecplugin.annotations.ECPlugin;
-import br.com.finalcraft.finaleconomy.common.baltop.BaltopRanking;
+import br.com.finalcraft.evernifecore.playerdata.PlayerController;
+import br.com.finalcraft.finaleconomy.common.baltop.BalanceTop;
+import br.com.finalcraft.finaleconomy.common.data.FEPlayerData;
+import br.com.finalcraft.finaleconomy.common.network.NetworkMode;
 import br.com.finalcraft.finaleconomy.common.command.CMDBalanceTop;
 import br.com.finalcraft.finaleconomy.common.command.CommandRegisterer;
 import br.com.finalcraft.finaleconomy.common.config.ConfigManager;
@@ -40,7 +43,9 @@ public interface FinalEconomy extends IECPluginBootstrap {
         getLog().info("Registering Placeholders...");
         PlaceholderIntegration.initialize(pd);
 
-        CMDBalanceTop.rebuild();
+        CMDBalanceTop.rebuild(pd);
+
+        NetworkMode.install(ConfigManager.settings.getNetwork(), PlayerController.getRemoteSignal(FEPlayerData.class));
     }
 
     /**
@@ -54,15 +59,13 @@ public interface FinalEconomy extends IECPluginBootstrap {
         return () -> {
             getLog().info("Registering Commands...");
             CommandRegisterer.registerCommands(getPluginData());
-            LegacyBalanceImporter.claimPending().thenRun(BaltopRanking::refresh);
+            LegacyBalanceImporter.claimPending().thenRun(BalanceTop::invalidate);
         };
     }
 
     @Override
     default void onECPluginShutdown() {
-        //the default onECPluginShutdownPre() already took back every listener and command; the page
-        //registry is keyed by id and outlives them, so this one is given back by hand
-        CMDBalanceTop.dispose();
+        //the core closes this plugin's ranked lists, listeners and commands on its own
     }
 
     /**
@@ -77,7 +80,7 @@ public interface FinalEconomy extends IECPluginBootstrap {
     @Override
     default void onECPluginReload() {
         ConfigManager.reload();
-        CMDBalanceTop.rebuild();
-        BaltopRanking.invalidate();
+        CMDBalanceTop.rebuild(getPluginData());
+        NetworkMode.install(ConfigManager.settings.getNetwork(), PlayerController.getRemoteSignal(FEPlayerData.class));
     }
 }

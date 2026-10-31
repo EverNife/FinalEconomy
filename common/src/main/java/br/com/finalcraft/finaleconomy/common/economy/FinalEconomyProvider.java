@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 /**
- * This plugin as EverNifeCore's own economy, so {@code FCEcoUtil} reaches the balances directly
+ * This plugin as EverNifeCore's own economy - the bridge under the core's {@code money} currency, so {@code FCEcoUtil} reaches the balances directly
  * instead of going through whichever Vault bridge the platform found.
  *
  * <p>{@link #install(Object)} puts it in the core's provider registry over whatever was there, and
@@ -61,17 +61,17 @@ public class FinalEconomyProvider implements IEconomyProvider {
 
     @Override
     public EcoResponse give(UUID playerUUID, BigDecimal amount) {
-        return EconomyService.deposit(playerUUID, amount);
+        return EconomyService.deposit(playerUUID, amount, false); //the core announces what it asked for
     }
 
     @Override
     public EcoResponse take(UUID playerUUID, BigDecimal amount) {
-        return EconomyService.withdraw(playerUUID, amount);
+        return EconomyService.withdraw(playerUUID, amount, false);
     }
 
     @Override
     public EcoResponse set(UUID playerUUID, BigDecimal amount) {
-        return EconomyService.set(playerUUID, amount);
+        return EconomyService.set(playerUUID, amount, false);
     }
 
     @Override

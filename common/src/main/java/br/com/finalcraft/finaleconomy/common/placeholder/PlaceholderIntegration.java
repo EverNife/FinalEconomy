@@ -7,10 +7,10 @@ import br.com.finalcraft.evernifecore.placeholder.replacer.RegexReplacer;
 import br.com.finalcraft.evernifecore.playerdata.PlayerController;
 import br.com.finalcraft.evernifecore.playerdata.PlayerData;
 import br.com.finalcraft.everylibs.util.FCInputReader;
-import br.com.finalcraft.finaleconomy.common.baltop.BaltopRanking;
+import br.com.finalcraft.evernifecore.ranking.RankedSnapshot;
+import br.com.finalcraft.finaleconomy.common.baltop.BalanceTop;
 import br.com.finalcraft.finaleconomy.common.data.FEPlayerData;
 
-import java.util.List;
 import java.util.function.Function;
 
 /**
@@ -37,7 +37,7 @@ public class PlaceholderIntegration {
                     FEPlayerData wallet = walletOf(playerData);
                     return wallet == null ? NOT_LOADED : wallet.getMoneyFormatted();
                 })
-                .addParser("top_position", playerData -> BaltopRanking.positionOf(playerData.getAccountId()))
+                .addParser("top_position", playerData -> BalanceTop.positionOf(playerData.getAccountId()))
 
                 //Baltop Related
                 .addParser("magnata_name", playerData -> topOf(1, PlaceholderIntegration::nameOf))
@@ -76,14 +76,17 @@ public class PlaceholderIntegration {
     }
 
     private static String topOf(Integer number, Function<FEPlayerData, String> function) {
-        List<FEPlayerData> topAccounts = BaltopRanking.current();
-
-        if (number > topAccounts.size()) {
-            return String.format("[Cannot get Top-%s because there is only %s accounts on the database.]",
-                    number, topAccounts.size());
+        RankedSnapshot<FEPlayerData> top = BalanceTop.current();
+        if (top == null) {
+            return ""; //the first read is still running
         }
 
-        return function.apply(topAccounts.get(number - 1));
+        if (number > top.getShownCount()) {
+            return String.format("[Cannot get Top-%s because there is only %s accounts on the database.]",
+                    number, top.getShownCount());
+        }
+
+        return function.apply(top.getEntries().get(number - 1).getObject());
     }
 
 }

@@ -14,8 +14,11 @@ import br.com.finalcraft.finaleconomy.common.config.ConfigManager;
 import br.com.finalcraft.evernifecore.playerdata.PlayerData;
 import br.com.finalcraft.finaleconomy.common.data.FEPlayerData;
 import br.com.finalcraft.finaleconomy.common.economy.EconomyService;
+import br.com.finalcraft.finaleconomy.common.network.NetworkMode;
+import br.com.finalcraft.finaleconomy.common.network.NetworkStats;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 
 /**
  * The plugin's command: administering balances, and reloading it.
@@ -56,7 +59,7 @@ public class CMDFinalEconomy {
     public void give(FCommandSender sender, @Arg("<Player>") PlayerData target,
                      @Arg(value = "<Amount>", context = "[0.01:*]") Double amount) {
         FEPlayerData wallet = walletOf(target);
-        wallet.addMoney(BigDecimal.valueOf(amount));
+        EconomyService.deposit(target.getUniqueId(), BigDecimal.valueOf(amount));
 
         GIVE_SUCCESS
                 .addPlaceholder("receiver", target.getName())
@@ -101,7 +104,7 @@ public class CMDFinalEconomy {
         FEPlayerData wallet = walletOf(target);
         BigDecimal value = BigDecimal.valueOf(amount);
 
-        if (!wallet.hasMoney(value)) {
+        if (!EconomyService.withdraw(target.getUniqueId(), value).isSuccess()) {
             NOT_ENOUGH_MONEY
                     .addPlaceholder("payer", target.getName())
                     .addPlaceholder("amount", FCMathUtil.toString(amount))
@@ -109,8 +112,6 @@ public class CMDFinalEconomy {
                     .send(sender);
             return;
         }
-
-        wallet.removeMoney(value);
 
         TAKE_SUCCESS
                 .addPlaceholder("payer", target.getName())
@@ -149,7 +150,7 @@ public class CMDFinalEconomy {
                     @Arg(value = "<Amount>", context = "[0:*]") Double amount) {
         FEPlayerData wallet = walletOf(target);
         String oldBalance = wallet.getMoneyFormatted();
-        wallet.setMoney(BigDecimal.valueOf(amount));
+        EconomyService.set(target.getUniqueId(), BigDecimal.valueOf(amount));
 
         SET_SUCCESS
                 .addPlaceholder("player", target.getName())
@@ -162,6 +163,58 @@ public class CMDFinalEconomy {
                     .addPlaceholder("new_balance", wallet.getMoneyFormatted())
                     .send(target.getPlayer());
         }
+    }
+
+    // -----------------------------------------------------------------------------------------------------------------------------//
+    // DEBUG
+    // -----------------------------------------------------------------------------------------------------------------------------//
+
+    @FCLocale(lang = LocaleType.EN_US, text = "§6Network mode: §e${mode} §7(${reason})")
+    public static LocaleMessage DEBUG_NETWORK_MODE;
+
+    @FCLocale(lang = LocaleType.EN_US, text = "§6Accounts under attention now: §e${count} §7(${notices} remote notices so far)")
+    public static LocaleMessage DEBUG_NETWORK_ATTENTION;
+
+    @FCLocale(lang = LocaleType.EN_US, text = "§6Synchronous reloads: §e${count} §7(average ${average} ms, max ${max} ms)")
+    public static LocaleMessage DEBUG_NETWORK_RELOADS;
+
+    @FCLocale(lang = LocaleType.EN_US, text = "§6Spend writes: §e${immediate} §6immediate, §e${grouped} §6grouped")
+    public static LocaleMessage DEBUG_NETWORK_WRITES;
+
+    @FCLocale(lang = LocaleType.EN_US, text = "§6Write conflicts resolved by delta: §e${count}")
+    public static LocaleMessage DEBUG_NETWORK_CONFLICTS;
+
+    @FCLocale(lang = LocaleType.EN_US, text = "§6Negative balances left by a merge (audited debt): §e${count}")
+    public static LocaleMessage DEBUG_NETWORK_DEBTS;
+
+    @FCLocale(lang = LocaleType.EN_US, text = "§cUnknown debug topic '${topic}'. Topics: network")
+    @FCLocale(lang = LocaleType.PT_BR, text = "§cTópico de debug desconhecido '${topic}'. Tópicos: network")
+    public static LocaleMessage DEBUG_UNKNOWN_TOPIC;
+
+    @FinalCMD.SubCMD(
+            subcmd = {"debug"},
+            permission = PermissionNodes.COMMAND_DEBUG,
+            locales = {
+                    @FCLocale(lang = LocaleType.EN_US, text = "§bShow how the economy behaves across servers (topic: network)."),
+                    @FCLocale(lang = LocaleType.PT_BR, text = "§bMostra como a economia se comporta entre servidores (tópico: network).")
+            }
+    )
+    public void debug(FCommandSender sender, @Arg("<topic>") String topic) {
+        if (!topic.equalsIgnoreCase("network")) {
+            DEBUG_UNKNOWN_TOPIC.addPlaceholder("topic", topic).send(sender);
+            return;
+        }
+        NetworkMode mode = NetworkMode.get();
+        NetworkStats stats = mode.getStats();
+        DEBUG_NETWORK_MODE.addPlaceholder("mode", mode.getResolved().name()).addPlaceholder("reason", mode.getReason()).send(sender);
+        DEBUG_NETWORK_ATTENTION.addPlaceholder("count", mode.countAttentive()).addPlaceholder("notices", stats.getAttentionEntries()).send(sender);
+        DEBUG_NETWORK_RELOADS.addPlaceholder("count", stats.getSyncReloads())
+                .addPlaceholder("average", String.format(Locale.ROOT, "%.1f", stats.getSyncReloadAverageMillis()))
+                .addPlaceholder("max", String.format(Locale.ROOT, "%.1f", stats.getSyncReloadMaxMillis()))
+                .send(sender);
+        DEBUG_NETWORK_WRITES.addPlaceholder("immediate", stats.getImmediateWrites()).addPlaceholder("grouped", stats.getGroupedWrites()).send(sender);
+        DEBUG_NETWORK_CONFLICTS.addPlaceholder("count", stats.getConflictsByDelta()).send(sender);
+        DEBUG_NETWORK_DEBTS.addPlaceholder("count", stats.getDebtsByMerge()).send(sender);
     }
 
     // -----------------------------------------------------------------------------------------------------------------------------//
