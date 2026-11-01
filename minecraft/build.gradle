@@ -25,11 +25,6 @@ dependencies {
 
 test {
     useJUnitPlatform()
-    // The main class is loaded in isolation, from these two paths only, to prove it links without EverNifeCore.
-    doFirst {
-        systemProperty 'finaleconomy.mainClasses', sourceSets.main.output.classesDirs.asPath
-        systemProperty 'finaleconomy.spigotApi', configurations.compileClasspath.find { it.name.startsWith('spigot-api') }.absolutePath
-    }
 }
 
 shadowJar {

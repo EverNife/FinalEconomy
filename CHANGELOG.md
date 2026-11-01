@@ -64,9 +64,10 @@ there.
   enable ends with `FinalEconomy successfully enabled!`.
 - **The API moved** to `br.com.finalcraft.finaleconomy.common.*` and is published as
   `br.com.finalcraft:finaleconomy-common` to Maven Local, with sources and javadoc jars. Other plugins move money
-  through EverNifeCore's `FCEcoUtil` or Vault. `FinalEconomy.get()` answers the shared bootstrap,
-  which on Bukkit is not the `JavaPlugin`: the Bukkit main class loads before EverNifeCore and stays
-  a plain `JavaPlugin`.
+  through EverNifeCore's `FCEcoUtil` or Vault. `FinalEconomy.get()` answers the plugin on either platform.
+- **The plugin enables after EverNifeCore** (`depend: [EverNifeCore, Vault]`, `loadbefore: [Essentials]`): it used to
+  load ahead of the core and failed its enable with `PlayerController is not bootstrapped yet!`. The core finds the
+  economy on first use, so nothing needs it earlier.
 
 ### Fixed
 

@@ -1,71 +1,56 @@
 package br.com.finalcraft.finaleconomy.minecraft;
 
 import br.com.finalcraft.evernifecore.ecplugin.annotations.ECPlugin;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.server.PluginDisableEvent;
-import org.bukkit.plugin.java.JavaPlugin;
+import br.com.finalcraft.evernifecore.minecraft.ecplugin.ECBukkitPlugin;
+import br.com.finalcraft.finaleconomy.common.FinalEconomy;
+import br.com.finalcraft.finaleconomy.common.economy.FinalEconomyProvider;
+import br.com.finalcraft.finaleconomy.minecraft.vault.FinalEconomyVault1;
+import br.com.finalcraft.finaleconomy.minecraft.vault.VaultUnlockedIntegration;
+import net.milkbowl.vault.economy.Economy;
+import org.bukkit.plugin.ServicePriority;
+import org.bukkit.plugin.ServicesManager;
 
 /**
- * Bukkit entry point, and deliberately a plain {@link JavaPlugin}.
+ * Bukkit entry point. The shared wiring lives in {@link FinalEconomy}; publishing this plugin as the
+ * server's economy is the Bukkit part.
  *
- * <p>{@code loadbefore: [EverNifeCore]} makes Bukkit build this class before EverNifeCore's jar is on
- * any class loader, so neither its superclass nor its interfaces may be EverNifeCore types - the class
- * would fail to load. Everything that names the core lives in {@link FinalEconomyBukkitBootstrap},
- * which is first touched in {@link #onEnable()}, when every plugin jar has been loaded.</p>
- *
- * <p>The same order works against it on the way out: Bukkit disables EverNifeCore first and closes its
- * class loader, so this plugin shuts its bootstrap down when the core's disable is announced, while
- * the core is still up.</p>
+ * <p>It enables after EverNifeCore ({@code depend}) - the core resolves its economy on first use, not at
+ * its own enable - and before Essentials ({@code loadbefore}), which looks the Vault economy up at its own.</p>
  */
 @ECPlugin(
         spigotID = "97740",
         bstatsID = "13365"
 )
-public class FinalEconomyBukkitPlugin extends JavaPlugin implements Listener {
+public class FinalEconomyBukkitPlugin extends ECBukkitPlugin implements FinalEconomy {
 
-    private FinalEconomyBukkitBootstrap bootstrap;
-
-    @Override
-    public void onEnable() {
-        try {
-            bootstrap = new FinalEconomyBukkitBootstrap(this);
-        } catch (NoClassDefFoundError coreMissing) {
-            for (int i = 0; i < 10; i++) {
-                getLogger().severe("FinalEconomy Requires the plugin 'EverNifeCore' to work!");
-            }
-            throw coreMissing;
-        }
-        getServer().getPluginManager().registerEvents(this, this);
-        bootstrap.runECPluginEnable();
-    }
-
-    /** Fired before the core's own disable runs and before its classes are unloaded. */
-    @EventHandler
-    public void onCoreDisable(PluginDisableEvent event) {
-        if (event.getPlugin().getName().equals("EverNifeCore")) {
-            shutdownBootstrap();
-        }
-    }
-
-    @Override
-    public void onDisable() {
-        shutdownBootstrap();
-    }
-
-    private void shutdownBootstrap() {
-        if (bootstrap != null) {
-            bootstrap.runECPluginShutdown();
-            bootstrap = null;
-        }
-    }
+    private final FinalEconomyVault1 vaultEconomy = new FinalEconomyVault1();
 
     /**
-     * EverNifeCore looks for the reload hook on the Bukkit main class, which is why it is declared here
-     * and not only on the shared bootstrap: {@code /evernifecore reload} reaches this plugin right after the core.
+     * Registered after the shared wiring, not before it: the balance section has to be registered
+     * before anything can be charged through these services.
      */
-    @ECPlugin.Reload(reloadAfter = "EverNifeCore")
-    public void reload() {
-        bootstrap.onECPluginReload();
+    @Override
+    public void onECPluginEnablePost() {
+        ServicesManager servicesManager = getServer().getServicesManager();
+
+        getLog().info("Integrating to VAULT...");
+        servicesManager.register(Economy.class, vaultEconomy, this, ServicePriority.Highest);
+
+        if (VaultUnlockedIntegration.isPresent()) {
+            getLog().info("Integrating to VAULT v2...");
+            VaultUnlockedIntegration.register(servicesManager, this);
+        }
+
+        FinalEconomyProvider.install(vaultEconomy);
+    }
+
+    @Override
+    public void onECPluginShutdownPost() {
+        FinalEconomyProvider.uninstall();
+        ServicesManager servicesManager = getServer().getServicesManager();
+        servicesManager.unregister(Economy.class, vaultEconomy);
+        if (VaultUnlockedIntegration.isPresent()) {
+            VaultUnlockedIntegration.unregister(servicesManager);
+        }
     }
 }

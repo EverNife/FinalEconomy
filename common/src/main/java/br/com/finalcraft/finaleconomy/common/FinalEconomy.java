@@ -16,10 +16,9 @@ import br.com.finalcraft.finaleconomy.common.data.PlayerDataRegistry;
 import br.com.finalcraft.finaleconomy.common.placeholder.PlaceholderIntegration;
 
 /**
- * The platform-agnostic bootstrap: every enable phase both platforms share lives here, once. The
- * Hytale main class implements it on top of its platform base class; on Bukkit a delegate the main
- * class drives implements it, because that main class loads before EverNifeCore. Each adds its own
- * extras through {@code onECPluginEnablePost()}.
+ * The platform-agnostic bootstrap: every enable phase both platforms share lives here, once. Each
+ * platform's main class implements it on top of its platform base class and adds its own extras
+ * through {@code onECPluginEnablePost()}.
  */
 public interface FinalEconomy extends IECPluginBootstrap {
 
@@ -68,10 +67,7 @@ public interface FinalEconomy extends IECPluginBootstrap {
         //the core closes this plugin's ranked lists, listeners and commands on its own
     }
 
-    /**
-     * The reload entry point where the platform main class is this bootstrap (Hytale):
-     * {@code /evernifecore reload} reaches this plugin too, right after the core.
-     */
+    /** The reload entry point: {@code /evernifecore reload} reaches this plugin too, right after the core. */
     @ECPlugin.Reload(reloadAfter = "EverNifeCore")
     default void reloadAfterTheCore() {
         onECPluginReload();
