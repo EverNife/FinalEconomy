@@ -150,24 +150,31 @@ public class FEPlayerData extends AccountSection<FEPlayerData> {
         return money.get();
     }
 
+    /** Whether the balance covers {@code amount}; zero is always covered, even by a debt. */
     public boolean has(BigDecimal amount) {
-        return money.has(amount);
+        return amount.signum() == 0 || money.has(amount);
     }
 
     /**
-     * Takes {@code amount >= 0} only if the whole of it can leave, from any thread. Under network
-     * attention, first absorbs another server's write that this instance has not seen yet.
+     * Takes {@code amount >= 0} only if the whole of it, at the cent scale ({@link #atScale}), can leave,
+     * from any thread; zero moves nothing and succeeds, debt or not. Under network attention, first
+     * absorbs another server's write that this instance has not seen yet. The response carries the
+     * amount asked for.
      */
     public EcoResponse take(BigDecimal amount) {
+        if (amount.signum() == 0) {
+            return EcoResponse.success(amount, money.get());
+        }
         NetworkMode network = NetworkMode.get();
         network.beforeDebit(this);
         BigDecimal after;
         lock.lock();
         try {
+            BigDecimal before = money.get();
             if (!money.tryTake(amount)) {
-                return EcoResponse.insufficientFunds(amount, money.get());
+                return EcoResponse.insufficientFunds(amount, before);
             }
-            after = changed(amount.negate());
+            after = changed(money.get().subtract(before)); //what left the wallet, not what was asked: a merge re-applies it
         } finally {
             lock.unlock();
         }
@@ -205,6 +212,11 @@ public class FEPlayerData extends AccountSection<FEPlayerData> {
         } finally {
             lock.unlock();
         }
+    }
+
+    /** {@code amount} at the scale money is kept in - what a {@link #take} of it removes. */
+    public static BigDecimal atScale(BigDecimal amount) {
+        return NumericSpec.MONEY.round(amount);
     }
 
     /** Records an applied change of {@code delta}; called under the lock. Returns the balance now. */

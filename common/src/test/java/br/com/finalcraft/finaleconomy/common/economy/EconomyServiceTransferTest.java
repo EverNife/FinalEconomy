@@ -1,5 +1,6 @@
 package br.com.finalcraft.finaleconomy.common.economy;
 
+import br.com.finalcraft.evernifecore.economy.BalanceChangeEvent;
 import br.com.finalcraft.evernifecore.economy.CurrencyOwner;
 import br.com.finalcraft.evernifecore.economy.EcoResponse;
 import br.com.finalcraft.evernifecore.economy.TransferEvent;
@@ -117,5 +118,35 @@ class EconomyServiceTransferTest {
         assertEquals(EcoResponse.Reason.INSUFFICIENT_FUNDS, response.getReason());
         assertBalance("100", PAYER);
         assertBalance("0", RECEIVER);
+    }
+
+    @Test
+    void aTransferOfZeroMovesNothingAndPostsNoEvent() {
+        List<TransferEvent> transfers = new CopyOnWriteArrayList<>();
+        ECEventSubscription<TransferEvent> subscription = ECEventBus.global().subscribe(TransferEvent.class, transfers::add);
+        try {
+            assertTrue(EconomyService.transfer(PAYER, RECEIVER, BigDecimal.ZERO).isSuccess());
+            assertBalance("100", PAYER);
+            assertBalance("0", RECEIVER);
+            assertEquals(0, transfers.size(), "zero never reaches a wallet, so there is nothing to announce");
+        } finally {
+            subscription.unsubscribe();
+        }
+    }
+
+    @Test
+    void aWithdrawWithMoreDecimalsThanCentsAnnouncesTheCentScale() {
+        List<BalanceChangeEvent> changes = new CopyOnWriteArrayList<>();
+        ECEventSubscription<BalanceChangeEvent> subscription = ECEventBus.global().subscribe(BalanceChangeEvent.class, changes::add);
+        try {
+            assertTrue(EconomyService.withdraw(PAYER, new BigDecimal("0.015")).isSuccess());
+
+            assertEquals(1, changes.size());
+            BalanceChangeEvent change = changes.get(0);
+            assertEquals(0, change.getBefore().compareTo(new BigDecimal("100.00")), "before was " + change.getBefore());
+            assertEquals(0, change.getAfter().compareTo(new BigDecimal("99.98")), "after was " + change.getAfter());
+        } finally {
+            subscription.unsubscribe();
+        }
     }
 }

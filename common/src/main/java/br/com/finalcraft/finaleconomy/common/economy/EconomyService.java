@@ -84,7 +84,7 @@ public class EconomyService {
         }
         EcoResponse taken = section.take(amount);
         if (announce && taken.isSuccess()) {
-            announce(section, taken.getBalance().add(amount), taken.getBalance(), BalanceChangeEvent.Cause.TAKE);
+            announce(section, taken.getBalance().add(FEPlayerData.atScale(amount)), taken.getBalance(), BalanceChangeEvent.Cause.TAKE);
         }
         return taken;
     }
@@ -99,7 +99,7 @@ public class EconomyService {
         }
         BigDecimal after = section.give(amount);
         if (announce) {
-            announce(section, after.subtract(amount), after, BalanceChangeEvent.Cause.GIVE);
+            announce(section, after.subtract(FEPlayerData.atScale(amount)), after, BalanceChangeEvent.Cause.GIVE);
         }
         return EcoResponse.success(amount, after);
     }
@@ -135,6 +135,9 @@ public class EconomyService {
         if (payer == null) {
             return unknownPlayer(from, amount);
         }
+        if (amount.signum() == 0) {
+            return EcoResponse.success(amount, payer.getMoney()); //nothing reaches a wallet, so nothing is announced
+        }
         FEPlayerData receiver = sectionOf(to);
         if (receiver != null && receiver.getAccountId().equals(payer.getAccountId())) {
             return EcoResponse.providerError(amount, payer.getMoney(),
@@ -146,18 +149,18 @@ public class EconomyService {
             transferred(from, to, amount, take, null, null);
             return take;
         }
-        announce(payer, take.getBalance().add(amount), take.getBalance(), BalanceChangeEvent.Cause.TRANSFER_OUT);
+        announce(payer, take.getBalance().add(FEPlayerData.atScale(amount)), take.getBalance(), BalanceChangeEvent.Cause.TRANSFER_OUT);
 
         if (receiver == null) {
             EcoResponse give = unknownPlayer(to, amount);
             BigDecimal refunded = payer.give(amount);
-            announce(payer, refunded.subtract(amount), refunded, BalanceChangeEvent.Cause.TRANSFER_REFUND);
+            announce(payer, refunded.subtract(FEPlayerData.atScale(amount)), refunded, BalanceChangeEvent.Cause.TRANSFER_REFUND);
             transferred(from, to, amount, take, give, EcoResponse.success(amount, refunded));
             return give;
         }
 
         BigDecimal received = receiver.give(amount);
-        announce(receiver, received.subtract(amount), received, BalanceChangeEvent.Cause.TRANSFER_IN);
+        announce(receiver, received.subtract(FEPlayerData.atScale(amount)), received, BalanceChangeEvent.Cause.TRANSFER_IN);
         transferred(from, to, amount, take, EcoResponse.success(amount, received), null);
         return take;
     }

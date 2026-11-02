@@ -12,6 +12,7 @@ import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** How two states of one wallet become one, for each reason the framework has to combine them. */
 @ECoreTest
@@ -81,5 +82,28 @@ class FEPlayerDataMergeTest {
         assertFalse(refused.isSuccess());
         assertEquals(EcoResponse.Reason.INSUFFICIENT_FUNDS, refused.getReason());
         assertMoney("-50", result);
+    }
+
+    @Test
+    void aTakeWithMoreDecimalsThanCentsOwesWhatActuallyLeft() throws Exception {
+        FEPlayerData local = stored("10.00");
+        local.take(new BigDecimal("0.015")); //each take removes 0.02
+        local.take(new BigDecimal("0.015"));
+
+        assertMoney("9.96", local);
+        assertEquals(0, local.getUnflushedDelta().compareTo(new BigDecimal("-0.04")), "delta was " + local.getUnflushedDelta());
+        assertMoney("9.96", merged(local, stored("10.00")));
+    }
+
+    @Test
+    void aTakeOfZeroSucceedsEvenInDebt() throws Exception {
+        FEPlayerData local = stored("100");
+        local.take(new BigDecimal("100"));
+        FEPlayerData inDebt = merged(local, stored("50"));
+
+        assertTrue(inDebt.take(BigDecimal.ZERO).isSuccess(), "zero moves nothing, so a debt has nothing to refuse");
+        assertTrue(inDebt.has(BigDecimal.ZERO));
+        assertMoney("-50", inDebt);
+        assertEquals(0, inDebt.getUnflushedDelta().signum());
     }
 }

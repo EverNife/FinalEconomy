@@ -29,6 +29,11 @@ All notable changes to this project are documented here. The format follows
   `getBefore()`/`getAfter()` the two balances.
 - **`/baltop` and the top placeholders read a core `RankedList`** (`finaleconomy:baltop`, so `/ecpage` and the core's
   `%evernifecore_top_[finaleconomy:baltop]_...%` reach it too); the `%finaleconomy_top_...%` names are kept.
+- **A debit owes the backend exactly what left the wallet**: a withdraw with more than two decimals (12.345)
+  records the amount at the cent scale in the unflushed delta and in BalanceChangeEvent, so a write-conflict merge
+  on a shared storage no longer creates or loses a cent per sale.
+- **Zero is a no-op**: withdrawing or transferring 0 succeeds without moving money or posting an event, even on an
+  account in audited debt; Economy.has(player, 0) answers true there too.
 
 ## [2.0.1] - 2026-09-24
 
