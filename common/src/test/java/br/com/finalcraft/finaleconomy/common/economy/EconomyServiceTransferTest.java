@@ -149,4 +149,20 @@ class EconomyServiceTransferTest {
             subscription.unsubscribe();
         }
     }
+
+    @Test
+    void aDepositWithMoreDecimalsThanCentsAnnouncesTheCentScale() {
+        List<BalanceChangeEvent> changes = new CopyOnWriteArrayList<>();
+        ECEventSubscription<BalanceChangeEvent> subscription = ECEventBus.global().subscribe(BalanceChangeEvent.class, changes::add);
+        try {
+            assertTrue(EconomyService.deposit(PAYER, new BigDecimal("0.015")).isSuccess());
+
+            assertEquals(1, changes.size());
+            BalanceChangeEvent change = changes.get(0);
+            assertEquals(0, change.getBefore().compareTo(new BigDecimal("100.00")), "before was " + change.getBefore());
+            assertEquals(0, change.getAfter().compareTo(new BigDecimal("100.02")), "after was " + change.getAfter());
+        } finally {
+            subscription.unsubscribe();
+        }
+    }
 }
