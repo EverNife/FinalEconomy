@@ -130,7 +130,7 @@ public class FEPlayerData extends AccountSection<FEPlayerData> {
     protected void onFlushed() {
         lock.lock();
         try {
-            // ponytail: one capture slot - two writes of one row in flight at once (a forceSave racing the tick)
+            // reason-detre: one capture slot - two writes of one row in flight at once (a forceSave racing the tick)
             // may confirm the later encode's delta early; a FIFO of captures is the upgrade if that shows up
             unflushed = unflushed.subtract(encodedDelta);
             encodedDelta = BigDecimal.ZERO;
