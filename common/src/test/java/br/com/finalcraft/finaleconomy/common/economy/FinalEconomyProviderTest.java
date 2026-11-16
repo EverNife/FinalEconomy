@@ -9,6 +9,7 @@ import br.com.finalcraft.evernifecore.logic.Caller;
 import br.com.finalcraft.evernifecore.testing.Plugins;
 import br.com.finalcraft.evernifecore.economy.IEconomyProvider;
 import br.com.finalcraft.evernifecore.playerdata.PlayerController;
+import br.com.finalcraft.evernifecore.testing.ECoreTestWorld;
 import br.com.finalcraft.evernifecore.testing.EconomyConformance;
 import br.com.finalcraft.evernifecore.testing.Economies;
 import br.com.finalcraft.evernifecore.testing.PlayerDataWorld;
@@ -57,8 +58,8 @@ class FinalEconomyProviderTest {
     }
 
     @Test
-    void holdsTheCoreEconomyContract() {
-        EverNifeCore.getProviders().getBaseProvider().register(IEconomyProvider.class, new FinalEconomyProvider(null));
+    void holdsTheCoreEconomyContract(ECoreTestWorld world) {
+        world.withEconomy(new FinalEconomyProvider(null));
 
         assertEquals(Collections.emptyList(), EconomyConformance.checkMutating(Currencies.money(), CurrencyOwner.player(PLAYER),
                 Caller.of(Plugins.fakePluginData("FinalEconomyTest", dir.toFile()), "conformance")));
@@ -75,9 +76,9 @@ class FinalEconomyProviderTest {
     }
 
     @Test
-    void takesTheCoreEconomyOverAndGivesItBack() {
+    void takesTheCoreEconomyOverAndGivesItBack(ECoreTestWorld world) {
         TestEconomy previous = Economies.inMemory().build();
-        EverNifeCore.getProviders().getBaseProvider().register(IEconomyProvider.class, previous);
+        world.withEconomy(previous);
 
         FinalEconomyProvider.install("handle");
         IEconomyProvider installed = EverNifeCore.getProviders().getEconomy();
