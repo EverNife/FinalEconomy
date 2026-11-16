@@ -20,8 +20,9 @@ dependencies {
     compileOnly 'br.com.finalcraft:evernifecore-hytale:3.0.1'
     compileOnly 'br.com.finalcraft:evernifecore-common:3.0.1'
 
-    // Hytale Server API (from maven.hytale.com). Floating version, mirroring EverNifeCore.
-    compileOnly 'com.hypixel.hytale:Server:+'
+    // Hytale Server API (from maven.hytale.com): the same version as `hytale-server` in EverNifeCore's
+    // gradle/libs.versions.toml. Bump it whenever the core bumps its own.
+    compileOnly 'com.hypixel.hytale:Server:0.7.6'
 
     // VaultUnlocked is how a Hytale server publishes its economy; this module only needs the type to
     // hand the :common bridge to VaultUnlockedServicesManager.
