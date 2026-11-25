@@ -4,7 +4,7 @@ subprojects {
     group = 'br.com.finalcraft'
     version = '2.0.1'
 
-    // One toolchain for the whole build: launch Gradle with JDK 25 (Gradle 9.5.1 runs on it
+    // One toolchain for the whole build: launch Gradle with JDK 25 (Gradle 9.7.1 runs on it
     // directly). This toolchain compiles/runs everything EXCEPT the dual-target compileJava
     // override below, where :common and :minecraft emit Java 8 bytecode.
     java {
