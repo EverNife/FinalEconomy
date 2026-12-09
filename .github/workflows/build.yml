@@ -57,7 +57,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           jars=(
-            "minecraft/build/libs/FinalEconomy-$VERSION.jar"
+            "minecraft/build/libs/FinalEconomy-$VERSION-Minecraft.jar"
             "hytale/build/libs/FinalEconomy-$VERSION-Hytale.jar"
           )
           for jar in "${jars[@]}"; do

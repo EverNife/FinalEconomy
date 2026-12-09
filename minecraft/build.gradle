@@ -28,7 +28,8 @@ test {
 }
 
 shadowJar {
-    archiveBaseName.set('FinalEconomy')
+    // The file says which game it is for; the classifier stays empty, so a Maven coordinate does not change.
+    archiveFileName.set("FinalEconomy-${project.version}-Minecraft.jar")
     archiveClassifier.set('')
     // Bundle only our own ':common' module. EverNifeCore stays external (compileOnly).
 }

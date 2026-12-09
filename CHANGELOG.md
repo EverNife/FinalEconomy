@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-12-09
+
+### Changed
+
+- **The Bukkit jar is now called `FinalEconomy-<version>-Minecraft.jar`**, next to `FinalEconomy-<version>-Hytale.jar`.
+  Delete the old `FinalEconomy-2.0.1.jar` (or older) from `plugins/` when you update. Nothing else changed since 2.0.1;
+  coming from 1.0.9, read the [2.0.1 notes](https://github.com/EverNife/FinalEconomy/releases/tag/v2.0.1) first.
+
 ## [2.0.1] - 2026-12-08
 
 Rebuilt on EverNifeCore 3.x: the economy lives in a platform-neutral `common` module, the Bukkit
