@@ -1,0 +1,7 @@
+format: 1
+plugin: finaleconomy
+access: PUBLIC
+sections:
+  - id: start
+    label: { en-US: Start here, pt-BR: Comece aqui }
+    pages: [home, installation, commands, config, troubleshooting]
