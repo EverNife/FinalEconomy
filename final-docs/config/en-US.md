@@ -2,7 +2,7 @@
 title: FinalEconomy - config.yml and placeholders
 nav: Config and placeholders
 summary: Every setting with its default, the placeholders, and how to change the messages.
-keywords: [config.yml, settings, placeholder, placeholderapi, papi, "%finaleconomy_money%", hologram, scoreboard, number format, moneyFormatLocale, language, translate, messages]
+keywords: [config.yml, settings, placeholder, placeholderapi, papi, "%finaleconomy_money%", hologram, scoreboard, number format, locale, network, bungeecord, redis, language, translate, messages]
 related: [commands, troubleshooting]
 ---
 The file is `plugins/FinalEconomy/config.yml`. After you change it, run `/eco reload`{copy}.
@@ -13,7 +13,8 @@ Choose between `1,000.5` and `1.000,5`.
 
 ```yaml
 Settings:
-  moneyFormatLocale: pt-BR
+  Money:
+    locale: pt-BR
 ```
 
 | Value | 1000.5 becomes |
@@ -21,7 +22,7 @@ Settings:
 | `en-US` | `1,000.5` |
 | `pt-BR` | `1.000,5` |
 
-Write it with a **hyphen**. With an underscore, as in `pt_BR`, the plugin ignores the value and writes as in English. The file comes with `en_US`, which looks the same as `en-US`.
+The default is `en-US`. `pt_BR`, with an underscore, also works. A value the plugin does not know writes as in English, and the console says `No Locale found for [...], using 'en-US' instead!`
 
 ## The ranking
 
@@ -39,7 +40,7 @@ Settings:
 |---|---|---|
 | `includeTotalUsersCount` | `true` | Shows how many players there are in total |
 | `includeDayOfToday` | `true` | Shows the date of today |
-| `maxPages` | `-1` | How many pages there are. `-1` is no limit |
+| `maxPages` | `-1` | How many pages of 10 the ranking keeps. `-1` is no limit |
 
 ## Warn the player
 
@@ -74,7 +75,9 @@ Show the money and the richest players on a hologram, scoreboard or menu. You ne
 | `%finaleconomy_top_3_name%`{copy} | The name of the player in 3rd place |
 | `%finaleconomy_top_3_money%`{copy} | The money of the player in 3rd place |
 
-Change the `3` to any place. The ranking is calculated again every 5 seconds:
+Change the `3` to any place. The ranking is also `finaleconomy:baltop` in the [ranking placeholders of EverNifeCore](wiki:evernifecore/placeholders#rankings).
+
+`/baltop` and the placeholders read the ranking again at most every 5 seconds:
 
 ```yaml
 Settings:
@@ -82,18 +85,27 @@ Settings:
     topTimeCache: 5
 ```
 
-Use a bigger number if you have many players. Keep at least `1`.
+Use a bigger number if you have many players. A value below `1` counts as `1`.
 
-## Plugins that change money outside the main thread
+## Servers that share the balances
 
-Turn this on only if the console shows an error about `EconomyUpdateEvent` when another plugin gives or takes money. It exists on Minecraft 1.13 and newer.
+This is for a network whose servers keep the balances in the same database: MariaDB, PostgreSQL or Mongo. It keeps two servers from spending the same money at once.
 
 ```yaml
 Settings:
-  allowAsyncEconomyChanges: false
+  Network:
+    mode: auto
+    attentionSeconds: 10
+    spendBatchSeconds: 1
 ```
 
-The default is `false`. It makes the error go away, but the right fix is in the other plugin: tell its author.
+| Setting | Default | What it does |
+|---|---|---|
+| `mode` | `auto` | `auto` turns it on only when Redis, or the native feed of the database, tells the servers about each change. `on` and `off` force it |
+| `attentionSeconds` | `10` | For how long a balance that another server changed is read again before a payment |
+| `spendBatchSeconds` | `1` | The first payment is saved at once. The ones right after are saved together, after this time |
+
+With files, H2 or memory, nothing changes: each server is on its own. How to share the database is in [Server network](wiki:evernifecore/network). To see the mode in use, run `/eco debug network`{copy}.
 
 ## Language and messages
 
@@ -112,3 +124,5 @@ To write your own messages, choose a new name:
 ```
 
 This creates `plugins/FinalEconomy/localization/lang_MINE.yml`, in English. Edit this file and run `/eco reload`{copy}. Do not edit `lang_EN_US.yml` or `lang_PT_BR.yml`: the plugin writes them back.
+
+The parts that change are written as `${amount}`, `${balance}` or `${player}`. Keep them in your text.

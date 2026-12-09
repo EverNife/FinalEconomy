@@ -2,28 +2,42 @@
 title: FinalEconomy - Troubleshooting
 nav: Troubleshooting
 summary: Find what you see happening, and how to fix it.
-keywords: [error, not working, does not load, requires the plugin, balance is zero, wrong format, essentials, faq]
+keywords: [error, not working, does not load, dependency, balance is zero, import, wrong format, negative balance, debt, essentials, faq]
 related: [installation, commands, config]
 ---
-## "FinalEconomy Requires the plugin 'EverNifeCore' to work!"
+## The plugin does not load
 
-EverNifeCore is missing from `plugins/`. Put [version 2.0.4](https://github.com/EverNife/EverNifeCore/releases/tag/v2.0.4.4) there and restart.
+EverNifeCore or Vault is missing, or EverNifeCore is version 2. This version needs [EverNifeCore 3](https://github.com/EverNife/EverNifeCore/releases/tag/v3.0.1-alpha.72) and Vault. On Hytale, Vault is not needed: see [Hytale](wiki:hytale).
 
-## The console shows an error with NoClassDefFoundError
+## Everybody has 0 of money after the update from 1.0.9
 
-You have EverNifeCore 3. This version of FinalEconomy needs EverNifeCore 2.0.4.
+The old balances were not imported. Check that:
 
-## Everybody has 0 of money
+- `plugins/EverNifeCore/PlayerData/` still had the old files on the first start.
+- The console showed `Imported ... balance(s) from the 2.x files.`
+- The console did not show `Could not import the 2.x balances`. If it did, fix the cause and restart: the import tries again.
 
-FinalEconomy does not copy the balances of the plugin you used before. See [how to bring them](wiki:installation#if-you-already-use-another-economy).
+See [Update from 1.0.9](wiki:installation#update-from-1-0-9).
 
-## /money shows my balance and not the other player's
+## Everybody has 0 of money with a new economy
 
-The name is wrong, or that player never joined the server. `/money` shows your own balance when it does not find the name.
+FinalEconomy does not copy the balances of another plugin. See [how to bring them](wiki:installation#if-you-already-use-another-economy).
+
+## "The player [...] does not exist or never joined this server!"
+
+The name is wrong, or that player never joined the server. Check the name and try again.
+
+## "[...] shares your wallet - a payment would not move any money."
+
+The two players are linked in EverNifeCore and have one balance. A payment between them changes nothing, so it is refused.
+
+## A balance is negative
+
+Two servers of a network spent the same money at once. The console says `audited debt on account`. That player cannot spend until the balance is back to zero or more. To avoid it, see [Servers that share the balances](wiki:config#servers-that-share-the-balances).
 
 ## The numbers are still written as 1,000.5
 
-Write `pt-BR` with a hyphen in `moneyFormatLocale`, not `pt_BR`. See [How numbers are written](wiki:config#how-numbers-are-written).
+Run `/eco reload`{copy} after the change. The value goes in `Settings.Money.locale`: see [How numbers are written](wiki:config#how-numbers-are-written).
 
 ## "You do not have the permission [...] to do that."
 

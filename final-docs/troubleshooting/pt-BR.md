@@ -2,28 +2,42 @@
 title: FinalEconomy - Solução de problemas
 nav: Solução de problemas
 summary: Ache o que está acontecendo, e como resolver.
-keywords: [erro, não funciona, não carrega, requires the plugin, saldo zerado, formato errado, essentials, perguntas]
+keywords: [erro, não funciona, não carrega, dependência, saldo zerado, importação, formato errado, saldo negativo, dívida, essentials, perguntas]
 related: [installation, commands, config]
 ---
-## "FinalEconomy Requires the plugin 'EverNifeCore' to work!"
+## O plugin não carrega
 
-Falta o EverNifeCore em `plugins/`. Coloque lá a [versão 2.0.4](https://github.com/EverNife/EverNifeCore/releases/tag/v2.0.4.4) e reinicie.
+Falta o EverNifeCore ou o Vault, ou o EverNifeCore é a versão 2. Esta versão precisa do [EverNifeCore 3](https://github.com/EverNife/EverNifeCore/releases/tag/v3.0.1-alpha.72) e do Vault. No Hytale, o Vault não é preciso: veja [Hytale](wiki:hytale).
 
-## O console mostra um erro com NoClassDefFoundError
+## Todo mundo está com 0 de dinheiro depois de atualizar da 1.0.9
 
-Você está com o EverNifeCore 3. Esta versão do FinalEconomy precisa do EverNifeCore 2.0.4.
+Os saldos antigos não foram importados. Confira se:
 
-## Todo mundo está com 0 de dinheiro
+- `plugins/EverNifeCore/PlayerData/` ainda tinha os arquivos antigos na primeira inicialização.
+- O console mostrou `Imported ... balance(s) from the 2.x files.`
+- O console não mostrou `Could not import the 2.x balances`. Se mostrou, resolva a causa e reinicie: a importação tenta de novo.
 
-O FinalEconomy não copia os saldos do plugin que você usava antes. Veja [como trazê-los](wiki:installation#se-voce-ja-usa-outra-economia).
+Veja [Atualizar da 1.0.9](wiki:installation#atualizar-da-1-0-9).
 
-## O /money mostra o meu saldo e não o do outro jogador
+## Todo mundo está com 0 de dinheiro com uma economia nova
 
-O nome está errado, ou esse jogador nunca entrou no servidor. O `/money` mostra o seu próprio saldo quando não acha o nome.
+O FinalEconomy não copia os saldos de outro plugin. Veja [como trazê-los](wiki:installation#se-voce-ja-usa-outra-economia).
+
+## "O Jogador [...] não existe ou nunca entrou nesse servidor!"
+
+O nome está errado, ou esse jogador nunca entrou no servidor. Confira o nome e tente de novo.
+
+## "[...] usa a mesma carteira que você - o pagamento não moveria dinheiro nenhum."
+
+Os dois jogadores estão vinculados no EverNifeCore e têm um saldo só. Um pagamento entre eles não muda nada, então é recusado.
+
+## Um saldo está negativo
+
+Dois servidores de uma rede gastaram o mesmo dinheiro ao mesmo tempo. O console diz `audited debt on account`. Esse jogador não pode gastar até o saldo voltar a zero ou mais. Para evitar, veja [Servidores que dividem os saldos](wiki:config#servidores-que-dividem-os-saldos).
 
 ## Os números continuam escritos como 1,000.5
 
-Escreva `pt-BR` com hífen em `moneyFormatLocale`, e não `pt_BR`. Veja [Como os números são escritos](wiki:config#como-os-numeros-sao-escritos).
+Rode `/eco reload`{copy} depois da mudança. O valor vai em `Settings.Money.locale`: veja [Como os números são escritos](wiki:config#como-os-numeros-sao-escritos).
 
 ## "Você não tem a permissão [...] para fazer isto."
 
