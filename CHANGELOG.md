@@ -4,16 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.1] - 2026-12-08
+
+Rebuilt on EverNifeCore 3.x: the economy lives in a platform-neutral `common` module, the Bukkit
+plugin publishes it through Vault and VaultUnlocked, and a Hytale plugin publishes the same economy
+there.
+
+Needs [EverNifeCore](https://github.com/EverNife/EverNifeCore/releases) 3.x (`3.0.1-alpha.72` or newer); it does not
+run on EverNifeCore 2.x.
 
 ### Changed
 
+- **Balances move into EverNifeCore's storage, one wallet per account.** The 2.x `FinalEconomy.money`
+  of every player file is imported once on the first boot, rounded to the cent, and the imported
+  amount stays on record next to the account it went into. Linking two players adds their balances.
+- **Money is exact**: balances are `BigDecimal` with two decimals instead of `double`.
 - **Debits are atomic per account**: the balance is a compare-and-set decimal, a withdraw either takes the whole
   amount or nothing, and `/pay` is a transfer that gives the money back when the receiver cannot take it (a transfer
   between two linked identities, which share one wallet, is refused). Two linked identities spending at once on two
   Hytale worlds can no longer overdraw.
 - **A write conflict keeps both servers' money**: when two servers of a network write one account at once, the result
-  is the stored balance PLUS what this server changed and had not written yet, instead of the stored balance alone.
+  is the stored balance PLUS what this server changed and had not written yet.
   It may leave the balance below zero - money spent on two servers at once - which is logged as audited debt; debits
   are refused until it is paid back. `/eco set` still refuses a negative amount.
 - **Network mode** (`Settings.Network.mode: auto|on|off`, default `auto`): on a shared network storage with a live
@@ -29,28 +40,8 @@ All notable changes to this project are documented here. The format follows
   `getBefore()`/`getAfter()` the two balances.
 - **`/baltop` and the top placeholders read a core `RankedList`** (`finaleconomy:baltop`, so `/ecpage` and the core's
   `%evernifecore_top_[finaleconomy:baltop]_...%` reach it too); the `%finaleconomy_top_...%` names are kept.
-- **A debit owes the backend exactly what left the wallet**: a withdraw with more than two decimals (12.345)
-  records the amount at the cent scale in the unflushed delta and in BalanceChangeEvent, so a write-conflict merge
-  on a shared storage no longer creates or loses a cent per sale.
 - **Zero is a no-op**: withdrawing or transferring 0 succeeds without moving money or posting an event, even on an
   account in audited debt; Economy.has(player, 0) answers true there too.
-
-## [2.0.1] - 2026-09-24
-
-Rebuilt on EverNifeCore 3.x: the economy lives in a platform-neutral `common` module, the Bukkit
-plugin publishes it through Vault and VaultUnlocked, and a Hytale plugin publishes the same economy
-there.
-
-### Changed
-
-- **Balances move into EverNifeCore's storage, one wallet per account.** The 2.x `FinalEconomy.money`
-  of every player file is imported once on the first boot, rounded to the cent, and the imported
-  amount stays on record next to the account it went into. Linking two players adds their balances;
-  when two servers of a network write the same account at once, the stored balance wins.
-- **Money is exact**: balances are `BigDecimal` with two decimals instead of `double`.
-- **`EconomyUpdateEvent` is posted on the EverNifeCore event bus** (`common.event`), carries the
-  account id and the balance before and after, and fires only when the balance changes. A Bukkit
-  `@EventHandler` still hears it.
 - **`/baltop all` is gated by `evernifecore.pageviewer.all`**, the core's node for every "all" page;
   `finaleconomy.command.balancetop.all` is gone.
 - **`Settings.moneyFormatLocale` is now `Settings.Money.locale`**; the first load moves the value over
