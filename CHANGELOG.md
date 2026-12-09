@@ -58,7 +58,7 @@ run on EverNifeCore 2.x.
   rounding, offline reads and account creation for a player the server never saw.
 - **`/pay` refuses a player who shares your wallet** - yourself, or a player linked into your account.
 - **Message placeholders use `${name}`**, and the admin command's texts moved to `CMDFinalEconomy.*`
-  in `lang_XX.yml`. Delete `localization/lang_en_US.yml` and `lang_pt_BR.yml` from the data folder
+  in `lang_XX.yml`. Delete `localization/lang_EN_US.yml` and `lang_PT_BR.yml` from the data folder
   so the plugin writes new ones: the old files hold the keys under their 2.x names, the `%name%` syntax and the
   texts fixed below, and never receive the new `CMDPay.SAME_WALLET` text.
 - **Commands, pages and the console follow EverNifeCore 3.x**: a failing command answers with an
