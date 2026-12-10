@@ -12,7 +12,7 @@ related: [commands, config, hytale, troubleshooting]
 3. Put `FinalEconomy-2.0.2-Minecraft.jar` in `plugins/`. It is on the [releases page](https://github.com/EverNife/FinalEconomy/releases).
 4. Restart the server and run `/money`{copy}. It answers with your balance.
 
-It runs on Bukkit, Spigot and the servers made from them, such as Paper. For Hytale, see [Hytale](wiki:hytale).
+It runs on Bukkit, Spigot and the servers made from them, such as Paper. It runs on Minecraft 1.7.10 up to the latest version. For Hytale, see [Hytale](wiki:hytale).
 
 > [!WARNING]
 > EverNifeCore 2 does not work with this version. Use one that starts with 3.
