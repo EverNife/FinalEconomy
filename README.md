@@ -33,8 +33,11 @@ delta, audited debts).
     ● %finaleconomy_top_{number}_money% //Top player's at number's position current amount
     ● %finaleconomy_top_{number}_name% //Top player's at number's position current name
 
+The amounts are written in the format of `Settings.Money.locale` (`en-US` by default, `10,000,000`; `pt-BR` writes
+`10.000.000`, and `pt_BR` with an underscore is read the same).
+
 Example:
 
 	ex:
 	  - %finaleconomy_top_1_name%"
-	  - %finaleconomy_top_3_amount%"
+	  - %finaleconomy_top_3_money%"
