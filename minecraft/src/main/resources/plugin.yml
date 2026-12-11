@@ -4,6 +4,7 @@ author: EverNife
 description: A SIMPLE economy system with a single money type, published through Vault
 main: br.com.finalcraft.finaleconomy.minecraft.FinalEconomyBukkitPlugin
 api-version: 1.13
+tested-minecraft-versions: ["1.7.10", "1.8", "1.12.2", "1.16.5", "1.21"]
 depend: [EverNifeCore, Vault]
 softdepend: [PlaceholderAPI, VaultUnlocked]
 loadbefore: [Essentials]
