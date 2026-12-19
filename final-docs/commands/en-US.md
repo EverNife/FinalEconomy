@@ -4,6 +4,7 @@ nav: Commands and permissions
 summary: Every command, its permission and an example to copy.
 keywords: [command list, permission node, finaleconomy.command, /money, /bal, /baltop, /pay, /eco give, /eco take, /eco set, /eco debug, give money, remove money]
 related: [config, installation]
+icon: terminal
 ---
 - `<required>` and `[optional]`. The player may be offline, but must have joined the server once.
 - The smallest amount is `0.01`. Write the cents with a dot: `10.50`.

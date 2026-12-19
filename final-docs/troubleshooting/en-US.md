@@ -4,6 +4,7 @@ nav: Troubleshooting
 summary: Find what you see happening, and how to fix it.
 keywords: [error, not working, does not load, dependency, balance is zero, import, wrong format, negative balance, debt, essentials, faq]
 related: [installation, commands, config]
+icon: help
 ---
 ## The plugin does not load
 

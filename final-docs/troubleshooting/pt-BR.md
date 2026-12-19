@@ -4,6 +4,7 @@ nav: Solução de problemas
 summary: Ache o que está acontecendo, e como resolver.
 keywords: [erro, não funciona, não carrega, dependência, saldo zerado, importação, formato errado, saldo negativo, dívida, essentials, perguntas]
 related: [installation, commands, config]
+icon: help
 ---
 ## O plugin não carrega
 

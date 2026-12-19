@@ -4,6 +4,7 @@ nav: Comandos e permissões
 summary: Todos os comandos, a permissão de cada um e um exemplo para copiar.
 keywords: [lista de comandos, permissão, finaleconomy.command, /money, /bal, /baltop, /pay, /pagar, /eco give, /eco take, /eco set, /eco debug, dar dinheiro, tirar dinheiro]
 related: [config, installation]
+icon: terminal
 ---
 - `<obrigatório>` e `[opcional]`. O jogador pode estar offline, mas precisa ter entrado no servidor uma vez.
 - O menor valor é `0.01`. Escreva os centavos com ponto: `10.50`.

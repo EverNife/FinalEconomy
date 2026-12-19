@@ -4,6 +4,7 @@ nav: Instalação
 summary: Coloque três jars no servidor, reinicie, e o dinheiro está pronto.
 keywords: [instalar, baixar, requisitos, vault, vaultunlocked, evernifecore, dependência, jar, atualizar, 1.0.9, importar saldos, essentials, placeholderapi]
 related: [commands, config, hytale, troubleshooting]
+icon: download
 ---
 ## Instalar
 
@@ -43,6 +44,7 @@ Como o EverNifeCore importa os arquivos antigos está em [Atualizar da 2.x](wiki
 - **Não devolva os saldos antigos à mão.** A importação os soma ao que o jogador já tem.
 - Instalou o FinalEconomy só numa inicialização depois? Os saldos dele são importados nela.
 
+### O que mudou na versão 2
 Depois de atualizar:
 
 - Se você usava português, rode `/eclocale set FinalEconomy PT_BR`{copy} de novo.

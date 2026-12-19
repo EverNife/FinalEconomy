@@ -4,6 +4,7 @@ nav: Home
 summary: One kind of money for the whole server, with commands to pay, to see the richest and to manage balances.
 keywords: [finaleconomy, economy, money, vault, vaultunlocked, hytale, start, what it does]
 related: [installation, commands, config]
+icon: home
 ---
 ## Start here
 

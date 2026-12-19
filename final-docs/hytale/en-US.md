@@ -4,6 +4,7 @@ nav: Hytale
 summary: Install FinalEconomy on a Hytale server and see what is different there.
 keywords: [hytale, mods folder, EverNife_FinalEconomy, VaultUnlocked, placeholderapi]
 related: [installation, commands, config]
+icon: cube
 ---
 ## Install on Hytale
 

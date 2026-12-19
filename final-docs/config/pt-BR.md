@@ -4,6 +4,7 @@ nav: Config e placeholders
 summary: Todas as opções com o padrão de cada uma, os placeholders, e como mudar as mensagens.
 keywords: [config.yml, opções, configuração, placeholder, placeholderapi, papi, "%finaleconomy_money%", holograma, scoreboard, formato do número, locale, rede, bungeecord, redis, idioma, traduzir, mensagens]
 related: [commands, troubleshooting]
+icon: gear
 ---
 O arquivo é `plugins/FinalEconomy/config.yml`. Depois de mudar, rode `/eco reload`{copy}.
 
@@ -77,6 +78,7 @@ Mostre o dinheiro e os mais ricos num holograma, scoreboard ou menu. Você preci
 
 Troque o `3` por qualquer lugar. O ranking também é `finaleconomy:baltop` nos [placeholders de ranking do EverNifeCore](wiki:evernifecore/placeholders#rankings).
 
+### De quanto em quanto tempo o ranking é lido
 O `/baltop` e os placeholders leem o ranking de novo no máximo a cada 5 segundos:
 
 ```yaml
@@ -117,6 +119,7 @@ Mude o plugin para português com um comando do EverNifeCore:
 
 A permissão é `evernifecore.command.fclocale`{copy}. `EN_US` volta para o inglês.
 
+### Escrever as suas mensagens
 Para escrever as suas mensagens, escolha um nome novo:
 
 ```

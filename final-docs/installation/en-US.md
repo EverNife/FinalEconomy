@@ -4,6 +4,7 @@ nav: Installation
 summary: Put three jars on the server, restart, and the money is ready.
 keywords: [install, download, requirements, vault, vaultunlocked, evernifecore, dependency, jar, update, upgrade, 1.0.9, import balances, essentials, placeholderapi]
 related: [commands, config, hytale, troubleshooting]
+icon: download
 ---
 ## Install
 
@@ -43,6 +44,7 @@ How EverNifeCore imports the old files is in [Update from 2.x](wiki:evernifecore
 - **Do not give the old balances back by hand.** The import adds them to what the player already has.
 - Installed FinalEconomy only on a later start? Its balances are imported on that start.
 
+### What changed in version 2
 After the update:
 
 - If you used Portuguese, run `/eclocale set FinalEconomy PT_BR`{copy} again.

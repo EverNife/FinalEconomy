@@ -4,6 +4,7 @@ nav: Hytale
 summary: Instale o FinalEconomy num servidor de Hytale e veja o que muda lá.
 keywords: [hytale, pasta mods, EverNife_FinalEconomy, VaultUnlocked, placeholderapi]
 related: [installation, commands, config]
+icon: cube
 ---
 ## Instalar no Hytale
 

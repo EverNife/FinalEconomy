@@ -4,6 +4,7 @@ nav: Início
 summary: Um tipo de dinheiro para o servidor inteiro, com comandos para pagar, ver os mais ricos e cuidar dos saldos.
 keywords: [finaleconomy, economia, dinheiro, money, vault, vaultunlocked, hytale, começar, o que faz]
 related: [installation, commands, config]
+icon: home
 ---
 ## Comece aqui
 
