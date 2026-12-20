@@ -13,6 +13,7 @@ import br.com.finalcraft.finaleconomy.common.command.CommandRegisterer;
 import br.com.finalcraft.finaleconomy.common.config.ConfigManager;
 import br.com.finalcraft.finaleconomy.common.data.LegacyBalanceImporter;
 import br.com.finalcraft.finaleconomy.common.data.PlayerDataRegistry;
+import br.com.finalcraft.finaleconomy.common.income.ServerIncomeLedger;
 import br.com.finalcraft.finaleconomy.common.placeholder.PlaceholderIntegration;
 
 /**
@@ -45,6 +46,9 @@ public interface FinalEconomy extends IECPluginBootstrap {
         CMDBalanceTop.rebuild(pd);
 
         NetworkMode.install(ConfigManager.settings.getNetwork(), PlayerController.getRemoteSignal(FEPlayerData.class));
+
+        //last: a broken storage block fails here, after config, player data and placeholders are up
+        ServerIncomeLedger.openOrReload(pd, ConfigManager.mainConfig, ConfigManager.settings.getServerIncome());
     }
 
     /**
@@ -65,6 +69,7 @@ public interface FinalEconomy extends IECPluginBootstrap {
     @Override
     default void onECPluginShutdown() {
         //the core closes this plugin's ranked lists, listeners and commands on its own
+        ServerIncomeLedger.close();
     }
 
     /** The reload entry point: {@code /evernifecore reload} reaches this plugin too, right after the core. */
@@ -78,5 +83,6 @@ public interface FinalEconomy extends IECPluginBootstrap {
         ConfigManager.reload();
         CMDBalanceTop.rebuild(getPluginData());
         NetworkMode.install(ConfigManager.settings.getNetwork(), PlayerController.getRemoteSignal(FEPlayerData.class));
+        ServerIncomeLedger.openOrReload(getPluginData(), ConfigManager.mainConfig, ConfigManager.settings.getServerIncome());
     }
 }

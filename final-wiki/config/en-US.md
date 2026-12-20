@@ -2,7 +2,7 @@
 title: FinalEconomy - config.yml and placeholders
 nav: Config and placeholders
 summary: Every setting with its default, the placeholders, and how to change the messages.
-keywords: [config.yml, settings, placeholder, placeholderapi, papi, "%finaleconomy_money%", hologram, scoreboard, number format, locale, network, bungeecord, redis, language, translate, messages]
+keywords: [config.yml, settings, placeholder, placeholderapi, papi, "%finaleconomy_money%", hologram, scoreboard, number format, locale, network, bungeecord, redis, language, translate, messages, server income, fees, taxes, retention]
 related: [commands, troubleshooting]
 icon: gear
 ---
@@ -108,6 +108,31 @@ Settings:
 | `spendBatchSeconds` | `1` | The first payment is saved at once. The ones right after are saved together, after this time |
 
 With files, H2 or memory, nothing changes: each server is on its own. How to share the database is in [Server network](wiki:evernifecore/network). To see the mode in use, run `/eco debug network`{copy}.
+
+## Money the server collected
+
+Keep a record of the fees and taxes other plugins charge, per day. A tax of the `/sell` of BetterSellHand and the fee of a sale in FinalAuction are two of them. The money is not paid to anyone: the record only counts it.
+
+```yaml
+Settings:
+  ServerIncome:
+    record: true
+    flush-interval: 1m
+    retention-days: 365
+    storage:
+      groupedfile:
+        path: plugins/FinalEconomy/ServerIncome
+        format: json
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `record` | `true` | `false` turns the record off. The fees are still charged, and nothing counts them |
+| `flush-interval` | `1m` | How often the totals are saved. If the server crashes, at most this much is lost |
+| `retention-days` | `365` | How many days are kept, today included. `0` keeps them forever |
+| `storage` | the `ServerIncome` folder of the plugin | Where the totals are saved |
+
+Each line saved is one origin, one currency and one day. Swap the `storage` block for a database as in [Storage](wiki:evernifecore/storage). Servers that share one database add up their totals. To read the record, run [/eco income](wiki:commands#eco-income).
 
 ## Language and messages
 

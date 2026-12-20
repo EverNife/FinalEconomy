@@ -2,7 +2,7 @@
 title: FinalEconomy - config.yml e placeholders
 nav: Config e placeholders
 summary: Todas as opções com o padrão de cada uma, os placeholders, e como mudar as mensagens.
-keywords: [config.yml, opções, configuração, placeholder, placeholderapi, papi, "%finaleconomy_money%", holograma, scoreboard, formato do número, locale, rede, bungeecord, redis, idioma, traduzir, mensagens]
+keywords: [config.yml, opções, configuração, placeholder, placeholderapi, papi, "%finaleconomy_money%", holograma, scoreboard, formato do número, locale, rede, bungeecord, redis, idioma, traduzir, mensagens, arrecadação, taxas, impostos, retenção]
 related: [commands, troubleshooting]
 icon: gear
 ---
@@ -108,6 +108,31 @@ Settings:
 | `spendBatchSeconds` | `1` | O primeiro pagamento é salvo na hora. Os que vêm logo depois são salvos juntos, depois deste tempo |
 
 Com arquivos, H2 ou memória, nada muda: cada servidor fica sozinho. Como dividir o banco de dados está em [Rede de servidores](wiki:evernifecore/network). Para ver o modo em uso, rode `/eco debug network`{copy}.
+
+## Dinheiro que o servidor arrecadou
+
+Guarde um registro das taxas e impostos que outros plugins cobram, por dia. O imposto do `/sell` do BetterSellHand e a taxa de uma venda no FinalAuction são dois deles. O dinheiro não vai para ninguém: o registro só o conta.
+
+```yaml
+Settings:
+  ServerIncome:
+    record: true
+    flush-interval: 1m
+    retention-days: 365
+    storage:
+      groupedfile:
+        path: plugins/FinalEconomy/ServerIncome
+        format: json
+```
+
+| Opção | Padrão | O que faz |
+|---|---|---|
+| `record` | `true` | `false` desliga o registro. As taxas continuam sendo cobradas, e ninguém as conta |
+| `flush-interval` | `1m` | De quanto em quanto tempo os totais são salvos. Se o servidor cair, perde-se no máximo isso |
+| `retention-days` | `365` | Quantos dias ficam guardados, contando hoje. `0` guarda para sempre |
+| `storage` | a pasta `ServerIncome` do plugin | Onde os totais são salvos |
+
+Cada linha salva é uma origem, uma moeda e um dia. Troque o bloco `storage` por um banco de dados como em [Armazenamento](wiki:evernifecore/storage). Servidores que dividem um banco somam os totais. Para ler o registro, rode [/eco income](wiki:commands#eco-income).
 
 ## Idioma e mensagens
 

@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **A record of the money the server collected.** Every fee or tax another plugin reports to EverNifeCore (the `/sell`
+  tax of BetterSellHand, the sale fee of FinalAuction) is added up per day, currency and origin, and saved every
+  `flush-interval` (default `1m`) in a storage of its own, `plugins/FinalEconomy/ServerIncome/` by default. On by default
+  (`Settings.ServerIncome.record: true`); `retention-days` (default `365`, `0` = forever) deletes older days once an hour.
+  No account is created and nobody is paid: it only counts. A crash loses at most the last `flush-interval`.
+
 ## [2.0.2] - 2026-12-09
 
 ### Changed
