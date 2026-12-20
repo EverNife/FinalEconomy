@@ -25,7 +25,7 @@ Sem o VaultUnlocked, só os plugins feitos sobre o EverNifeCore veem o dinheiro.
 
 ## Onde ficam os arquivos
 
-A pasta do plugin é `mods/EverNife_FinalEconomy/`, com o `config.yml` e a `localization/`. Onde esta doc diz `plugins/FinalEconomy/`, use essa pasta.
+A pasta do plugin é `mods/EverNife_FinalEconomy/`, com o `config.yml` e a `localization/`. Onde esta wiki diz `plugins/FinalEconomy/`, use essa pasta.
 
 Os saldos são guardados pelo EverNifeCore. Veja onde em [EverNifeCore no Hytale](wiki:evernifecore/hytale#onde-ficam-os-arquivos).
 

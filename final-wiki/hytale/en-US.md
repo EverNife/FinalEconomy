@@ -25,7 +25,7 @@ Without VaultUnlocked, only plugins made on EverNifeCore see the money. The cons
 
 ## Where the files are
 
-The folder of the plugin is `mods/EverNife_FinalEconomy/`, with `config.yml` and `localization/`. Where these docs say `plugins/FinalEconomy/`, use that folder.
+The folder of the plugin is `mods/EverNife_FinalEconomy/`, with `config.yml` and `localization/`. Where this wiki says `plugins/FinalEconomy/`, use that folder.
 
 The balances are kept by EverNifeCore. See where in [EverNifeCore on Hytale](wiki:evernifecore/hytale#where-the-files-are).
 

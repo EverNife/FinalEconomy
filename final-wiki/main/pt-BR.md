@@ -27,4 +27,4 @@ O `/baltop` tem páginas com botões. Com o PlaceholderAPI, os mais ricos també
 
 Inglês e português do Brasil vêm prontos, e você pode escrever [as suas mensagens](wiki:config#idioma-e-mensagens).
 
-Todos os comandos, permissões e opções estão na [documentação](wiki:home).
+Todos os comandos, permissões e opções estão na [wiki](wiki:home).

@@ -27,4 +27,4 @@ Players linked in EverNifeCore share one balance. On a network with a shared dat
 
 English and Brazilian Portuguese are ready, and you can write [your own messages](wiki:config#language-and-messages).
 
-Every command, permission and setting is in the [documentation](wiki:home).
+Every command, permission and setting is in the [wiki](wiki:home).
